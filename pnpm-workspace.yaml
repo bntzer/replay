@@ -1,0 +1,15 @@
+packages:
+  - packages/*
+  - workers/*
+  - apps/web
+  - firebase/functions
+
+# Dependencies allowed to run install scripts. The ones set to false only
+# print notices or tune defaults we do not rely on.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  '@firebase/util': false
+  # Downloads an ffmpeg for the cloud processor. On a Mac the system's ffmpeg is used instead.
+  ffmpeg-ffprobe-static: false
+  protobufjs: false

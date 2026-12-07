@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Custom claims carry the caller's role in each library they belong to,
+    // as `libs: { <libraryId>: 'owner' | 'admin' | 'member' }`. They are set
+    // by Cloud Functions and the command-line tool, never by the apps.
+    function libs() {
+      return request.auth.token.get('libs', {});
+    }
+
+    function isMember(lib) {
+      return request.auth != null && lib in libs();
+    }
+
+    function isAdmin(lib) {
+      return isMember(lib) && libs()[lib] in ['owner', 'admin'];
+    }
+
+    function isSelf(lib, uid) {
+      return isMember(lib) && request.auth.uid == uid;
+    }
+
+    // Everything a family owns sits under its library, and every rule below
+    // starts from membership of that one library. Libraries cannot be listed.
+    match /libraries/{lib} {
+      allow get: if isMember(lib);
+
+      // Items, and the summaries that count them, are written only by Cloud
+      // Functions and the command-line tool, which bypass these rules. Edits
+      // and deletions from the apps go through functions for the same reason:
+      // they change the counts.
+      match /items/{itemId} {
+        allow read: if isMember(lib);
+      }
+
+      match /summary/{name} {
+        allow read: if isMember(lib);
+      }
+
+      // Members can see who else is in their library, so that "uploaded by"
+      // has a name to show. Membership itself changes only through functions.
+      match /members/{uid} {
+        allow read: if isMember(lib);
+
+        // Each person's own favourites.
+        match /favorites/{itemId} {
+          allow read, delete: if isSelf(lib, uid);
+          allow create, update: if isSelf(lib, uid)
+            && itemId.matches('^[0-9a-f]{16}$')
+            && request.resource.data.keys().hasOnly(['addedAt'])
+            && request.resource.data.addedAt == request.time;
+        }
+
+        // Each person's own watch positions.
+        match /progress/{itemId} {
+          allow read, delete: if isSelf(lib, uid);
+          allow create, update: if isSelf(lib, uid)
+            && itemId.matches('^[0-9a-f]{16}$')
+            && request.resource.data.keys().hasOnly(['positionSec', 'durationSec', 'updatedAt'])
+            && request.resource.data.positionSec is number
+            && request.resource.data.positionSec >= 0
+            && request.resource.data.durationSec is number
+            && request.resource.data.durationSec > 0
+            && request.resource.data.positionSec <= request.resource.data.durationSec + 1
+            && request.resource.data.updatedAt == request.time;
+        }
+      }
+
+      // A member announces a file they are about to send. From then on the
+      // record belongs to the functions that process it.
+      match /uploads/{uploadId} {
+        allow read: if isAdmin(lib) || (isMember(lib) && resource.data.uploadedBy == request.auth.uid);
+        allow create: if isMember(lib)
+          && uploadId.matches('^[A-Za-z0-9]{20}$')
+          && request.resource.data.keys().hasOnly([
+            'fileName', 'bytes', 'contentType', 'lastModifiedMs', 'uploadedBy',
+            'status', 'failure', 'itemId', 'createdAt', 'updatedAt', 'live'
+          ])
+          && request.resource.data.fileName is string
+          && request.resource.data.fileName.size() > 0
+          && request.resource.data.fileName.size() <= 255
+          && request.resource.data.bytes is int
+          && request.resource.data.bytes > 0
+          && request.resource.data.bytes <= 4294967296
+          && request.resource.data.contentType is string
+          && request.resource.data.contentType.size() <= 100
+          && (request.resource.data.lastModifiedMs == null || request.resource.data.lastModifiedMs is int)
+          && request.resource.data.uploadedBy == request.auth.uid
+          && request.resource.data.status == 'uploading'
+          && request.resource.data.failure == null
+          && request.resource.data.itemId == null
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          // The moving part of a Live Photo, sent as an upload of its own alongside the still.
+          && (!('live' in request.resource.data) || (
+            request.resource.data.live is map
+            && request.resource.data.live.keys().hasOnly(['uploadId', 'fileName', 'bytes'])
+            && request.resource.data.live.keys().hasAll(['uploadId', 'fileName', 'bytes'])
+            && request.resource.data.live.uploadId is string
+            && request.resource.data.live.uploadId.matches('^[A-Za-z0-9]{20}$')
+            && request.resource.data.live.uploadId != uploadId
+            && request.resource.data.live.fileName is string
+            && request.resource.data.live.fileName.size() > 0
+            && request.resource.data.live.fileName.size() <= 255
+            && request.resource.data.live.bytes is int
+            && request.resource.data.live.bytes > 0
+            && request.resource.data.live.bytes <= 4294967296
+          ));
+      }
+    }
+
+    // The document ID is the invite code. Invites are top-level because the
+    // person redeeming one does not belong to any library yet; redeeming
+    // happens in a Cloud Function.
+    match /invites/{code} {
+      allow read, delete: if isAdmin(resource.data.libraryId);
+      allow create: if request.resource.data.libraryId is string
+        && isAdmin(request.resource.data.libraryId)
+        && code.matches('^[A-Za-z0-9]{24}$')
+        && request.resource.data.keys()
+          .hasOnly(['libraryId', 'label', 'createdBy', 'createdAt', 'expiresAt', 'redeemedBy', 'redeemedAt'])
+        && request.resource.data.label is string
+        && request.resource.data.label.size() <= 100
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(90, 'd')
+        && request.resource.data.redeemedBy == null
+        && request.resource.data.redeemedAt == null;
+    }
+  }
+}

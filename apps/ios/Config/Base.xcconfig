@@ -1,0 +1,14 @@
+// Defaults that let a debug build run against the local emulators with no setup.
+// Real values go in Local.xcconfig, which is not checked in. See Local.xcconfig.example.
+
+REPLAY_BUNDLE_ID = com.replay.app
+DEVELOPMENT_TEAM =
+
+// In an xcconfig file "//" starts a comment, so URLs are written with $(SLASH).
+SLASH = /
+REPLAY_MEDIA_BASE_URL = http:$(SLASH)/127.0.0.1:8787
+REPLAY_WEB_BASE_URL = http:$(SLASH)/localhost:5173
+REPLAY_AUTH_LINK_DOMAIN = replay.invalid
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.unset
+
+#include? "Local.xcconfig"

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "replay-media",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "replay-media" }],
+  "vars": {
+    // The Firebase project whose members may watch.
+    "FIREBASE_PROJECT_ID": "replay-bc539"
+  },
+  // TOKEN_SECRET is a secret, not a var. Set it with:
+  //   openssl rand -base64 48 | pnpm exec wrangler secret put TOKEN_SECRET
+  "observability": { "enabled": true }
+}

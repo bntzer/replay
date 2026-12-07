@@ -1,0 +1,28 @@
+{
+  "name": "replay",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "replay": "tsx packages/ingest/src/cli.ts",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dev:web": "pnpm --filter @replay/web dev",
+    "dev:worker": "pnpm --filter @replay/media-worker dev",
+    "emulators": "node firebase/functions/build.mjs && firebase emulators:start --project demo-replay --only auth,firestore,functions",
+    "build:web": "pnpm --filter @replay/web build",
+    "build:functions": "pnpm --filter @replay/functions build",
+    "deploy:worker": "pnpm --filter @replay/media-worker run deploy",
+    "deploy:firebase": "pnpm build:web && pnpm build:functions && firebase deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "firebase-tools": "^15.37.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

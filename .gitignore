@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Secrets and local configuration
+.env
+.env.local
+.env.*.local
+.dev.vars
+service-account*.json
+GoogleService-Info.plist
+apps/ios/Config/Local.xcconfig
+
+# Firebase
+.firebase/
+.firebaserc
+firebase/functions/lib/
+
+# Cloudflare
+.wrangler/
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+apps/ios/build/
+
+# Ingest scratch output
+.replay-tmp/
+
+# The Xcode project is generated from apps/ios/project.yml by XcodeGen
+apps/ios/*.xcodeproj
+apps/ios/Replay/Info.plist
+apps/ios/Replay/Replay.entitlements

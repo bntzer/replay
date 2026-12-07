@@ -1,0 +1,16 @@
+// Copy to Local.xcconfig and fill in. Local.xcconfig is not checked in.
+
+// Must match the iOS app registered in the Firebase console.
+REPLAY_BUNDLE_ID = com.example.replay
+// Your Apple Developer team ID, for signing device and TestFlight builds.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// In an xcconfig file "//" starts a comment, so URLs are written with $(SLASH).
+// The deployed media Worker.
+REPLAY_MEDIA_BASE_URL = https:$(SLASH)/replay-media.your-subdomain.workers.dev
+// The deployed web app. Invite links and emailed sign-in links point here.
+REPLAY_WEB_BASE_URL = https:$(SLASH)/your-project.web.app
+// The Firebase Hosting domain that opens the app from an emailed sign-in link.
+REPLAY_AUTH_LINK_DOMAIN = your-project.firebaseapp.com
+// REVERSED_CLIENT_ID from GoogleService-Info.plist.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.1234567890-abcdefg

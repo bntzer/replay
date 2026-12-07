@@ -1,0 +1,7 @@
+# Local settings for `pnpm dev:worker`. Copy to `.dev.vars`. Never deployed.
+FIREBASE_PROJECT_ID=demo-replay
+TOKEN_SECRET=local-development-secret-not-for-production-use
+
+# Accepts the unsigned ID tokens that the Firebase Auth emulator issues.
+# Anyone can forge those, so this must never be set on a deployed Worker.
+INSECURE_ACCEPT_EMULATOR_TOKENS=true
