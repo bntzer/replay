@@ -22,6 +22,10 @@ struct TileContext: Equatable {
     let libraryID: String
     let session: MediaSession?
     let favorites: Set<String>
+    /// The items picked, while picking. Nil otherwise.
+    var picked: Set<String>?
+    /// For videos, the second to open them at, by item ID: where someone is first seen.
+    var jumpTo: [String: Double] = [:]
 }
 
 /// The grid of thumbnails. Only the rows on or near the screen exist, however long the library is.
@@ -411,6 +415,7 @@ private struct TileRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(item.accessibilityLabel)
+                .accessibilityAddTraits(context.picked?.contains(item.id) == true ? .isSelected : [])
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

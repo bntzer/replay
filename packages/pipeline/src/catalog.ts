@@ -8,12 +8,16 @@ import {
   generateLibraryId,
   isValidTakenDate,
   paths,
+  yearOfDate,
+  type AnalysisStep,
   type EventsSummaryDoc,
+  type FaceDoc,
   type ItemDoc,
   type ItemEdit,
   type LibraryDoc,
   type MonthsSummaryDoc,
 } from '@replay/shared';
+import { AnalysisDelta, PeopleDelta, TagsDelta } from './ledger.ts';
 import type { NewItem } from './process.ts';
 
 type Counted = Pick<ItemDoc, 'bucket' | 'event' | 'kind' | 'original' | 'live'>;
@@ -131,6 +135,42 @@ export class SummaryDelta {
   }
 }
 
+/** What the analysis and people's corrections to it added to an item. Processing the same file again keeps them. */
+const ANALYSIS_FIELDS = [
+  'people',
+  'tags',
+  'autoTags',
+  'manualTags',
+  'removedTags',
+  'aiCaption',
+  'aiTags',
+  'aiDecade',
+  'analysis',
+  'quality',
+  'flags',
+  'dismissedFlags',
+  'dupeGroup',
+  'dateSuggestion',
+  'chapters',
+  'chaptersEdited',
+] as const satisfies ReadonlyArray<keyof ItemDoc>;
+
+/**
+ * The analysis an item keeps when its file is processed again. The pixels are
+ * the same (the item's ID is the file's hash), so all of it still holds, except
+ * a video's chosen poster: processing writes the default one back, so the
+ * poster step is forgotten and runs again.
+ */
+export function keptAnalysis(old: ItemDoc): Partial<ItemDoc> {
+  const kept: Partial<Record<(typeof ANALYSIS_FIELDS)[number], unknown>> = {};
+  for (const field of ANALYSIS_FIELDS) if (old[field] !== undefined) kept[field] = old[field];
+  if (old.analysis?.poster) {
+    const { poster: _, ...rest } = old.analysis;
+    kept.analysis = rest;
+  }
+  return kept as Partial<ItemDoc>;
+}
+
 /** Trims an edit into the form that is stored. Throws with a message for the person editing. */
 export function normalizeEdit(edit: ItemEdit): ItemEdit {
   const caption = typeof edit.caption === 'string' ? edit.caption.trim() : '';
@@ -185,7 +225,8 @@ export class Catalog {
 
   /**
    * Adds an item and counts it. If the item is already there (the same file,
-   * processed again) its caption, event, date and uploader are left as they were.
+   * processed again) its caption, event, date and uploader are left as they
+   * were, and so is what the analysis found (see `keptAnalysis`).
    *
    * With `defer`, the counts are collected instead of written, for an import
    * that would otherwise rewrite the same summary document for every file.
@@ -199,6 +240,7 @@ export class Catalog {
         const old = existing.data() as ItemDoc;
         const kept: NewItem = {
           ...item,
+          ...keptAnalysis(old),
           caption: old.caption,
           event: old.event,
           takenAt: old.takenAt,
@@ -228,24 +270,49 @@ export class Catalog {
     delta.clear();
   }
 
-  /** Removes an item's record and uncounts it. Returns what was removed, or null if there was nothing. */
+  /**
+   * Removes an item's record and uncounts it, with everything the analysis
+   * stored about it: its faces (and their people's counts), its embedding, its
+   * moments and its transcript. Returns what was removed, or null if there was nothing.
+   */
   async removeItem(libraryId: string, itemId: string): Promise<ItemDoc | null> {
     const ref = this.db.doc(paths.item(libraryId, itemId));
-    return this.db.runTransaction(async (transaction) => {
+    const removed = await this.db.runTransaction(async (transaction) => {
       const existing = await transaction.get(ref);
       if (!existing.exists) return null;
       const old = existing.data() as ItemDoc;
+      const faces = await transaction.get(this.db.collection(paths.faces(libraryId)).where('itemId', '==', itemId));
       transaction.delete(ref);
       new SummaryDelta().add(old, -1).apply(this.db, libraryId, transaction);
+
+      const people = new PeopleDelta().item(old.people ?? [], []);
+      for (const face of faces.docs) {
+        people.face((face.data() as FaceDoc).personId, -1);
+        transaction.delete(face.ref);
+      }
+      people.apply(this.db, libraryId, transaction);
+      new TagsDelta().item(old.tags ?? [], []).apply(this.db, libraryId, transaction);
+      const analysis = new AnalysisDelta();
+      for (const [step, record] of Object.entries(old.analysis ?? {})) analysis.uncount(step as AnalysisStep, record);
+      analysis.apply(this.db, libraryId, transaction);
+      transaction.delete(this.db.doc(paths.embedding(libraryId, itemId)));
+      transaction.delete(this.db.doc(paths.transcript(libraryId, itemId)));
       return old;
     });
+    if (removed) {
+      const moments = await this.db.collection(paths.moments(libraryId)).where('itemId', '==', itemId).select().get();
+      const writer = this.db.bulkWriter();
+      for (const doc of moments.docs) void writer.delete(doc.ref);
+      await writer.close();
+    }
+    return removed;
   }
 
   /** Changes an item's caption, event and date, moving it between pages of the stream as needed. */
   async editItem(libraryId: string, itemId: string, edit: ItemEdit): Promise<ItemDoc | null> {
     const normalized = normalizeEdit(edit);
     const ref = this.db.doc(paths.item(libraryId, itemId));
-    return this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const existing = await transaction.get(ref);
       if (!existing.exists) return null;
       const old = existing.data() as ItemDoc;
@@ -255,8 +322,29 @@ export class Catalog {
       if (old.bucket !== updated.bucket || old.event !== updated.event) {
         new SummaryDelta().add(old, -1).add(updated, 1).apply(this.db, libraryId, transaction);
       }
-      return updated;
+      return { old, updated };
     });
+    if (!result) return null;
+    const { old, updated } = result;
+    if (old.takenAt !== updated.takenAt || old.datePrecision !== updated.datePrecision) await this.redateAnalysis(libraryId, itemId, updated);
+    return updated;
+  }
+
+  /** Copies an item's new date to its faces, embedding and moments, which keep one to compare by. */
+  async redateAnalysis(libraryId: string, itemId: string, item: Pick<ItemDoc, 'takenAt' | 'datePrecision' | 'bucket'>): Promise<void> {
+    const year = yearOfDate(item);
+    const [faces, moments, embedding] = await Promise.all([
+      this.db.collection(paths.faces(libraryId)).where('itemId', '==', itemId).select().get(),
+      this.db.collection(paths.moments(libraryId)).where('itemId', '==', itemId).select().get(),
+      this.db.doc(paths.embedding(libraryId, itemId)).get(),
+    ]);
+    const writer = this.db.bulkWriter();
+    // A face or moment can go between the read and the write, with nothing left to date.
+    const gone = () => {};
+    for (const doc of faces.docs) writer.update(doc.ref, { takenAt: item.takenAt, year }).catch(gone);
+    for (const doc of moments.docs) writer.update(doc.ref, { year }).catch(gone);
+    if (embedding.exists) writer.update(embedding.ref, { year, bucket: item.bucket }).catch(gone);
+    await writer.close();
   }
 
   /**

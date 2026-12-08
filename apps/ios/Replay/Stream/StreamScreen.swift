@@ -5,6 +5,9 @@ enum Route: Hashable {
     /// Everything filed under one event, by its name.
     case event(String)
     case favorites
+    case people
+    /// One person's photos and videos, by their ID.
+    case person(String)
 }
 
 /// The whole library as one long page of photos and videos, a month to a section.
@@ -27,6 +30,8 @@ struct StreamScreen: View {
     @State private var viewed: (opened: String, last: String)?
     /// The videos behind "Continue watching", by ID.
     @State private var resumableItems: [String: Item] = [:]
+    @State private var selection = Selection()
+    @State private var done: EditDone?
 
     private var query: String { search.trimmingCharacters(in: .whitespaces) }
 
@@ -38,26 +43,42 @@ struct StreamScreen: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) { Wordmark(size: 24).fixedSize() }.withoutSharedBackground()
                     ToolbarItemGroup(placement: .topBarTrailing) {
-                        NavigationLink(value: Route.favorites) {
-                            Image(systemName: "heart")
+                        if selection.active {
+                            Button("Done") { selection.stop() }.fontWeight(.medium)
+                        } else {
+                            NavigationLink(value: Route.people) {
+                                Image(systemName: "person.2")
+                            }
+                            .accessibilityLabel("People")
+                            NavigationLink(value: Route.favorites) {
+                                Image(systemName: "heart")
+                            }
+                            .accessibilityLabel("Your favourites")
+                            AddButton()
+                            LibraryMenu(onPick: { selection.start() })
                         }
-                        .accessibilityLabel("Your favourites")
-                        AddButton()
-                        LibraryMenu()
                     }
                 }
                 .toolbarBackground(Theme.background, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .event(let name): EventScreen(name: name, onEvent: openEvent)
-                    case .favorites: FavoritesScreen(onEvent: openEvent)
+                    case .event(let name): EventScreen(name: name, onRoute: go)
+                    case .favorites: FavoritesScreen(onRoute: go)
+                    case .people: PeopleScreen()
+                    case .person(let id): PersonScreen(personID: id, onRoute: go, onMerged: { replace(.person(id), with: .person($0)) })
+                    }
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: 0) {
+                        if let done { UndoNote(done: done) { self.done = nil } }
+                        if selection.active, path.isEmpty, query.isEmpty { SelectionBar(selection: selection) { done = $0 } }
                     }
                 }
         }
-        .searchable(text: $search, isPresented: $searching, prompt: "Search events and dates")
+        .searchable(text: $search, isPresented: $searching, prompt: "Search people, places, things and dates")
         .autocorrectionDisabled()
         .fullScreenCover(item: $viewer, onDismiss: viewerClosed) { state in
-            ViewerScreen(source: viewerSource, state: state, onEvent: openEvent)
+            ViewerScreen(source: viewerSource, state: state, onRoute: go)
                 .environment(library)
         }
         .onChange(of: viewer?.section) {
@@ -85,7 +106,12 @@ struct StreamScreen: View {
     }
 
     private var tileContext: TileContext {
-        TileContext(libraryID: library.libraryID, session: library.mediaSession, favorites: library.favorites)
+        TileContext(
+            libraryID: library.libraryID,
+            session: library.mediaSession,
+            favorites: library.favorites,
+            picked: selection.active ? selection.ids : nil
+        )
     }
 
     @ViewBuilder private var content: some View {
@@ -106,7 +132,7 @@ struct StreamScreen: View {
             ZStack {
                 stream(sections)
                 if !query.isEmpty {
-                    SearchResults(query: query, onDate: jump, onEvent: openEvent)
+                    SearchResults(query: query, onDate: jump, onRoute: go, onQuery: { search = $0 })
                         .background(Theme.background)
                 }
             }
@@ -134,7 +160,7 @@ struct StreamScreen: View {
                     )
                 },
                 onOpen: { item, section in open(item, section: section) },
-                onEvent: openEvent,
+                onEvent: { go(.event($0)) },
                 onNear: nearChanged,
                 onActive: { active = $0 }
             )
@@ -183,15 +209,26 @@ struct StreamScreen: View {
         grid.scroll(toSection: bucket)
     }
 
-    private func openEvent(_ name: String) {
+    private func go(_ route: Route) {
         search = ""
         searching = false
-        if path.last != .event(name) { path.append(.event(name)) }
+        selection.stop()
+        if path.last != route { path.append(route) }
+    }
+
+    /// Swaps one page for another, as when the person on it has been merged into someone else.
+    private func replace(_ route: Route, with other: Route) {
+        guard let index = path.lastIndex(of: route) else { return }
+        path[index] = other
     }
 
     // MARK: The viewer
 
     private func open(_ item: Item, section: String) {
+        if selection.active {
+            selection.toggle(item)
+            return
+        }
         // Something the filter hides is shown with everything else, rather than not at all.
         if !filter.matches(item.kind) { filter = .all }
         viewed = (section, section)

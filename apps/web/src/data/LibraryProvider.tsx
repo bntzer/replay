@@ -3,14 +3,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   canAdminister,
   listEvents,
+  listTags,
   paths,
   type EventEntry,
   type EventsSummaryDoc,
   type LibraryDoc,
   type MemberDoc,
   type MonthsSummaryDoc,
+  type PeopleSummaryDoc,
+  type PersonSummary,
   type ProgressDoc,
   type Role,
+  type TagEntry,
+  type TagsSummaryDoc,
 } from '@replay/shared';
 import type { User } from 'firebase/auth';
 import { rememberLibrary, useAuth } from '../auth/AuthProvider.tsx';
@@ -48,8 +53,16 @@ interface LibraryContextValue {
   progress: ReadonlyMap<string, Progress>;
   /** Names of the library's members, for "added by". */
   memberNames: ReadonlyMap<string, string>;
+  /** Everyone the faces have been put with, named or not, hidden or not. */
+  people: Readonly<Record<string, PersonSummary>>;
+  /** False until the list of people has arrived. */
+  peopleLoaded: boolean;
+  /** What the pictures have been tagged with, most used first. */
+  tags: TagEntry[];
   error: string | null;
 }
+
+const NO_PEOPLE: Readonly<Record<string, PersonSummary>> = {};
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
@@ -73,6 +86,8 @@ export function LibraryProvider({ user, libs, libraryId, onSwitch, children }: L
   const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
   const [progress, setProgress] = useState<ReadonlyMap<string, Progress>>(new Map());
   const [memberNames, setMemberNames] = useState<ReadonlyMap<string, string>>(new Map());
+  const [peopleDoc, setPeopleDoc] = useState<PeopleSummaryDoc | null>(null);
+  const [tagsDoc, setTagsDoc] = useState<TagsSummaryDoc | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const store = useMemo(() => new BucketStore(libraryId), [libraryId]);
@@ -97,6 +112,12 @@ export function LibraryProvider({ user, libs, libraryId, onSwitch, children }: L
       ),
       onSnapshot(doc(db, paths.eventsSummary(libraryId)), (snapshot) => {
         setEventsDoc(snapshot.exists() ? (snapshot.data() as EventsSummaryDoc) : { events: {} });
+      }, () => {}),
+      onSnapshot(doc(db, paths.peopleSummary(libraryId)), (snapshot) => {
+        setPeopleDoc(snapshot.exists() ? (snapshot.data() as PeopleSummaryDoc) : { people: {} });
+      }, () => {}),
+      onSnapshot(doc(db, paths.tagsSummary(libraryId)), (snapshot) => {
+        setTagsDoc(snapshot.exists() ? (snapshot.data() as TagsSummaryDoc) : { tags: {} });
       }, () => {}),
       onSnapshot(collection(db, paths.favorites(libraryId, user.uid)), (snapshot) => {
         setFavorites(new Set(snapshot.docs.map((d) => d.id)));
@@ -175,6 +196,7 @@ export function LibraryProvider({ user, libs, libraryId, onSwitch, children }: L
   );
 
   const events = useMemo(() => listEvents(eventsDoc), [eventsDoc]);
+  const tags = useMemo(() => listTags(tagsDoc), [tagsDoc]);
 
   const value = useMemo<LibraryContextValue>(
     () => ({
@@ -193,9 +215,12 @@ export function LibraryProvider({ user, libs, libraryId, onSwitch, children }: L
       favorites,
       progress,
       memberNames,
+      people: peopleDoc?.people ?? NO_PEOPLE,
+      peopleLoaded: peopleDoc !== null,
+      tags,
       error,
     }),
-    [user, libraryId, role, library, libraries, switchLibrary, months, events, eventsDoc, store, mediaToken, favorites, progress, memberNames, error],
+    [user, libraryId, role, library, libraries, switchLibrary, months, events, eventsDoc, store, mediaToken, favorites, progress, memberNames, peopleDoc, tags, error],
   );
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }

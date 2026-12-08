@@ -122,3 +122,8 @@ export const SettingsIcon = icon(
 export const LiveIcon = icon(
   <><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="9" strokeDasharray="1.2 2.6" /></>,
 );
+export const PeopleIcon = icon(
+  <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a6.5 6.5 0 0 1 3 6" /></>,
+);
+export const FaceIcon = icon(<><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><circle cx="12" cy="11" r="3" /><path d="M8 17a4.5 4.5 0 0 1 8 0" /></>);
+export const CheckIcon = icon(<path d="m5 12.5 4.5 4.5L19 7.5" />);

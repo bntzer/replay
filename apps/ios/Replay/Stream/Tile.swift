@@ -50,7 +50,7 @@ struct Tile: View {
             .background(Theme.surface)
             .overlay(alignment: .bottomTrailing) {
                 if item.kind == .video {
-                    Text(Dates.formatDuration(item.durationSec ?? 0))
+                    Text(context.jumpTo[item.id].map { "at \(Dates.formatDuration($0))" } ?? Dates.formatDuration(item.durationSec ?? 0))
                         .font(.caption2.weight(.medium).monospacedDigit())
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
@@ -77,8 +77,34 @@ struct Tile: View {
                         .padding(5)
                 }
             }
+            .overlay {
+                if let picked = context.picked {
+                    PickMark(picked: picked.contains(item.id))
+                }
+            }
             .contentShape(Rectangle())
             // A different item in a reused row starts again rather than showing the last one's picture.
             .id(item.id)
+    }
+}
+
+/// Whether a tile is picked, while picking.
+private struct PickMark: View {
+    let picked: Bool
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            if picked {
+                Color.black.opacity(0.3)
+                Rectangle().strokeBorder(Theme.accent, lineWidth: 3)
+            }
+            Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(picked ? Color.black : Color.white, picked ? Theme.accent : Color.black.opacity(0.25))
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .padding(6)
+        }
+        .allowsHitTesting(false)
     }
 }

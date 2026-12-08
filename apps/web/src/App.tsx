@@ -6,6 +6,9 @@ import { EmailLinkPage } from './auth/EmailLinkPage.tsx';
 import { NotInvitedPage } from './auth/NotInvitedPage.tsx';
 import { SignInPage } from './auth/SignInPage.tsx';
 import { LibraryProvider, useLibrary } from './data/LibraryProvider.tsx';
+import { PeoplePage } from './people/PeoplePage.tsx';
+import { PersonPage } from './people/PersonPage.tsx';
+import { ReviewPage } from './people/ReviewPage.tsx';
 import { EventPage, FavoritesPage } from './stream/ItemsPages.tsx';
 import { StreamPage } from './stream/StreamPage.tsx';
 import { Spinner } from './ui.tsx';
@@ -13,6 +16,7 @@ import { UploadPanel } from './upload/UploadPanel.tsx';
 import { UploadProvider } from './upload/UploadProvider.tsx';
 
 const AdminPage = lazy(() => import('./admin/AdminPage.tsx').then((module) => ({ default: module.AdminPage })));
+const CleanupPage = lazy(() => import('./cleanup/CleanupPage.tsx').then((module) => ({ default: module.CleanupPage })));
 // Temporary, while the family archive is imported.
 const ImportPage = lazy(() => import('./admin/ImportPage.tsx').then((module) => ({ default: module.ImportPage })));
 
@@ -91,8 +95,12 @@ export function App() {
             <Route index element={<StreamPage />} />
             <Route path="event/:key" element={<EventPage />} />
             <Route path="favorites" element={<FavoritesPage />} />
+            <Route path="people" element={<PeoplePage />} />
+            <Route path="people/:id" element={<PersonPage />} />
+            <Route path="people/:id/review" element={<ReviewPage />} />
             <Route path="admin" element={<AdminOnly />} />
             <Route path="import" element={<AdminOnly page={ImportPage} />} />
+            <Route path="cleanup" element={<AdminOnly page={CleanupPage} />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

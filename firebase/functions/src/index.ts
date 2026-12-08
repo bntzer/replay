@@ -6,39 +6,89 @@ import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore, type Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall, onRequest, type CallableRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
 import {
+  FACE_ID_PATTERN,
   INVITE_CODE_PATTERN,
+  DUPE_GROUP_ID_PATTERN,
+  CHAPTERS_MAX,
+  CHAPTER_TITLE_MAX_LENGTH,
+  EVENT_MAX_LENGTH,
+  ITEM_FLAGS,
   ITEM_ID_PATTERN,
   LIBRARY_ID_PATTERN,
   MAX_CLOUD_VIDEO_SEC,
+  PERSON_ID_PATTERN,
+  SEARCH_QUERY_MAX_LENGTH,
   UNDATED,
   UPLOAD_ID_PATTERN,
   canAdminister,
+  listPeople,
+  listTags,
   parseDateInput,
+  parseSearchQuery,
   paths,
   roleIn,
   uploadKey,
   uploadLiveOf,
+  type AiSettingsDoc,
   type InviteDoc,
+  type ItemFlag,
+  type EditDoc,
   type MemberDoc,
+  type PeopleSummaryDoc,
   type ReplayClaims,
   type Role,
+  type TagsSummaryDoc,
   type UploadDoc,
 } from '@replay/shared';
 import {
+  Analyzer,
   Catalog,
+  MAX_CLEANUP_ITEMS,
+  acceptDate as acceptDateEdit,
+  recountCleanup,
+  cleanupDirtyLibraries,
+  dismissFlag,
+  dismissMerge as dismissMergeEdit,
+  blockTag as blockTagEdit,
+  drawFace as drawFaceEdit,
+  editItems as editItemsEdit,
+  editChapters as editChaptersEdit,
+  type ChapterInput,
+  renameTag as renameTagEdit,
+  tagItems as tagItemsEdit,
+  geminiCaptioner,
+  markCleanupDirty,
+  reviewLibrary,
+  settleDupes as settleDupeGroup,
   LocalStore,
   PROCESSING_STALE_MS,
+  PeopleEditError,
   R2Store,
   claimsWithRole,
+  confirmFaces as confirmFaceEdits,
+  dirtyLibraries,
   discardUpload as discardUploadFiles,
+  ignoreFaces as ignoreFaceEdits,
+  mergePeople as mergePeopleEdit,
+  nameFaces as nameFaceEdits,
   processUpload as runUpload,
+  reclusterLibrary,
+  rejectFaces as rejectFaceEdits,
   removeItemObjects,
+  mapConcurrent,
   revokeMembership,
+  searchItems,
+  splitPerson as splitPersonEdit,
+  undoEdit as undoPeopleEdit,
+  updatePerson as updatePersonEdit,
+  storeModelFetcher,
   type MediaStore,
   type R2Config,
 } from '@replay/pipeline';
+import { Vision, ortDotProducts } from '@replay/vision';
 
 initializeApp();
 
@@ -67,6 +117,20 @@ function openStore(): MediaStore {
 }
 
 const catalog = () => new Catalog(getFirestore());
+
+let analyzer: Analyzer | null = null;
+/** One per instance: its models take a few seconds to load and are kept between requests. */
+function openAnalyzer(): Analyzer {
+  analyzer ??= new Analyzer({
+    db: getFirestore(),
+    store: openStore(),
+    vision: new Vision({ fetchModel: storeModelFetcher(openStore()) }),
+    // Used only for libraries whose owner turned cloud captions on. The emulators never send pictures out.
+    captioner: EMULATED || !PROJECT ? null : geminiCaptioner({ project: PROJECT, location: process.env.REPLAY_VERTEX_LOCATION || REGION, model: process.env.REPLAY_CAPTION_MODEL || undefined }),
+    log: (line) => console.log(line),
+  });
+  return analyzer;
+}
 
 const INVALID_INVITE = 'That invite link is not valid.';
 
@@ -188,6 +252,21 @@ export const removeMember = onCall<{ libraryId?: unknown; uid?: unknown }>(async
   return { status: 'removed' as const };
 });
 
+/**
+ * Turns cloud captions on or off. Only the owner may: it sends the family's
+ * pictures, though never who is in them, to Gemini in this project.
+ */
+export const setAiSettings = onCall<{ libraryId?: unknown; cloudCaptions?: unknown }>(async (request) => {
+  const caller = requireMember(request);
+  if (caller.role !== 'owner') throw new HttpsError('permission-denied', 'Only the owner of the library can choose that.');
+  const cloudCaptions = request.data.cloudCaptions;
+  if (typeof cloudCaptions !== 'boolean') throw new HttpsError('invalid-argument', 'Say whether to caption pictures in the cloud.');
+  const settings: AiSettingsDoc<FieldValue> = { cloudCaptions, updatedBy: caller.uid, updatedAt: FieldValue.serverTimestamp() };
+  await getFirestore().doc(paths.aiSettings(caller.libraryId)).set(settings, { merge: true });
+  analyzer?.forgetSettings(caller.libraryId);
+  return { cloudCaptions };
+});
+
 /** Makes a member an admin of the library, or an admin a member again. Only the owner may. */
 export const setMemberRole = onCall<{ libraryId?: unknown; uid?: unknown; role?: unknown }>(async (request) => {
   const caller = requireAdmin(request);
@@ -244,9 +323,174 @@ export const deleteItem = onCall<{ libraryId?: unknown; itemId?: unknown }>({ se
   return { status: 'deleted' as const };
 });
 
-const processorUrl = () =>
+/** Faces one call may change: a screen of the batch review. */
+const MAX_FACES_PER_CALL = 500;
+
+function requireFaceIds(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_FACES_PER_CALL || !value.every((id) => typeof id === 'string' && FACE_ID_PATTERN.test(id))) {
+    throw new HttpsError('invalid-argument', `Between 1 and ${MAX_FACES_PER_CALL} faces are required.`);
+  }
+  return [...new Set(value as string[])];
+}
+
+const optionalPersonId = (value: unknown) => (value === undefined || value === null ? undefined : requireId(value, PERSON_ID_PATTERN, 'A person'));
+
+async function peopleEdit<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof PeopleEditError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}
+
+/** Long enough to move every face of a big group. */
+const PEOPLE_EDIT_OPTIONS = { timeoutSeconds: 540, memory: '1GiB' as const };
+
+/** Says who faces are: an existing person by ID, or a person by name, made if there is nobody of that name. Also moves faces between people. */
+export const nameFaces = onCall<{ libraryId?: unknown; faceIds?: unknown; personId?: unknown; name?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const faceIds = requireFaceIds(request.data.faceIds);
+  const personId = optionalPersonId(request.data.personId);
+  if (!personId && typeof request.data.name !== 'string') throw new HttpsError('invalid-argument', 'A person or a name is required.');
+  return peopleEdit(() => nameFaceEdits(getFirestore(), caller.libraryId, caller.uid, { faceIds, personId, name: request.data.name as string | undefined }));
+});
+
+/** Says faces the clustering put with someone really are them. */
+export const confirmFaces = onCall<{ libraryId?: unknown; faceIds?: unknown; personId?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const faceIds = requireFaceIds(request.data.faceIds);
+  const personId = requireId(request.data.personId, PERSON_ID_PATTERN, 'A person');
+  return peopleEdit(() => confirmFaceEdits(getFirestore(), caller.libraryId, caller.uid, { faceIds, personId }));
+});
+
+/** "Not this person". */
+export const rejectFaces = onCall<{ libraryId?: unknown; faceIds?: unknown; personId?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const faceIds = requireFaceIds(request.data.faceIds);
+  const personId = requireId(request.data.personId, PERSON_ID_PATTERN, 'A person');
+  return peopleEdit(() => rejectFaceEdits(getFirestore(), caller.libraryId, caller.uid, { faceIds, personId }));
+});
+
+/** "Not a face", or a face after all. */
+export const ignoreFaces = onCall<{ libraryId?: unknown; faceIds?: unknown; ignored?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const faceIds = requireFaceIds(request.data.faceIds);
+  if (typeof request.data.ignored !== 'boolean') throw new HttpsError('invalid-argument', 'Ignored is true or false.');
+  const ignored = request.data.ignored;
+  return peopleEdit(() => ignoreFaceEdits(getFirestore(), caller.libraryId, caller.uid, { faceIds, ignored }));
+});
+
+/** Name, other names, year of birth, relationship, member account, cover face, hidden. */
+export const updatePerson = onCall<{ libraryId?: unknown; personId?: unknown; changes?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const personId = requireId(request.data.personId, PERSON_ID_PATTERN, 'A person');
+  const changes = request.data.changes;
+  if (typeof changes !== 'object' || changes === null || Array.isArray(changes)) throw new HttpsError('invalid-argument', 'Changes are required.');
+  return peopleEdit(() => updatePersonEdit(getFirestore(), caller.libraryId, caller.uid, personId, changes));
+});
+
+/**
+ * Makes several people one; undone with `undoEdit`. Admins may merge anyone.
+ * Members may fold groups nobody has named into a person, which is only
+ * saying who those faces are.
+ */
+export const mergePeople = onCall<{ libraryId?: unknown; from?: unknown; into?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const into = requireId(request.data.into, PERSON_ID_PATTERN, 'A person to merge into');
+  const from = request.data.from;
+  if (!Array.isArray(from) || from.length === 0 || from.length > 20 || !from.every((id) => typeof id === 'string' && PERSON_ID_PATTERN.test(id))) {
+    throw new HttpsError('invalid-argument', 'Between 1 and 20 people to merge are required.');
+  }
+  const db = getFirestore();
+  if (!canAdminister(caller.role)) {
+    const people = await db.getAll(...(from as string[]).map((id) => db.doc(paths.person(caller.libraryId, id))));
+    if (people.some((person) => person.get('name'))) throw new HttpsError('permission-denied', 'Only an admin can merge people who have names.');
+  }
+  return peopleEdit(() => mergePeopleEdit(db, caller.libraryId, caller.uid, { from: from as string[], into }));
+});
+
+/** Moves faces off into a new person. Admins only. */
+export const splitPerson = onCall<{ libraryId?: unknown; faceIds?: unknown; name?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireAdmin(request);
+  const faceIds = requireFaceIds(request.data.faceIds);
+  const name = request.data.name;
+  if (name !== undefined && name !== null && typeof name !== 'string') throw new HttpsError('invalid-argument', 'That name is not valid.');
+  return peopleEdit(() => splitPersonEdit(getFirestore(), caller.libraryId, caller.uid, { faceIds, name: name ?? undefined }));
+});
+
+/** Undoes a change to faces or people. Whoever made it may, and so may admins. */
+export const undoEdit = onCall<{ libraryId?: unknown; editId?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const editId = requireId(request.data.editId, /^[A-Za-z0-9]{20}$/, 'A change');
+  const db = getFirestore();
+  const edit = (await db.doc(paths.edit(caller.libraryId, editId)).get()).data() as EditDoc | undefined;
+  if (!edit) throw new HttpsError('not-found', 'That change is not in this library.');
+  if (edit.by !== caller.uid && !canAdminister(caller.role)) throw new HttpsError('permission-denied', 'Only an admin can undo someone else’s change.');
+  return peopleEdit(() => undoPeopleEdit(db, caller.libraryId, caller.uid, editId));
+});
+
+let callVision: Vision | null = null;
+/** The models callables need, loaded on first use and kept for the instance. */
+const visionForCalls = () => (callVision ??= new Vision({ fetchModel: storeModelFetcher(openStore()) }));
+
+/** Recent queries' text embeddings: a family searches for the same few things. */
+const queryVectors = new Map<string, Float32Array>();
+const QUERY_VECTORS_KEPT = 500;
+
+async function embedQuery(text: string): Promise<Float32Array> {
+  const known = queryVectors.get(text);
+  if (known) {
+    queryVectors.delete(text);
+    queryVectors.set(text, known);
+    return known;
+  }
+  const started = Date.now();
+  const [vector] = await visionForCalls().embedTexts([text]);
+  console.log(`search: embedded the words in ${Date.now() - started} ms`);
+  queryVectors.set(text, vector!);
+  if (queryVectors.size > QUERY_VECTORS_KEPT) queryVectors.delete(queryVectors.keys().next().value!);
+  return vector!;
+}
+
+/**
+ * Photos and videos that answer a search: the people, dates, kind and tags it
+ * names, then what is in the pictures for whatever words are left. Answers
+ * with item IDs, best first, and with how it read the query.
+ */
+export const searchLibrary = onCall<{ libraryId?: unknown; query?: unknown }>(
+  { memory: '1GiB', timeoutSeconds: 60, secrets: storeSecrets },
+  async (request) => {
+    const caller = requireMember(request);
+    const query = request.data.query;
+    if (typeof query !== 'string' || query.trim() === '' || query.length > SEARCH_QUERY_MAX_LENGTH) {
+      throw new HttpsError('invalid-argument', `A search of up to ${SEARCH_QUERY_MAX_LENGTH} characters is required.`);
+    }
+    const db = getFirestore();
+    const [people, tags] = await Promise.all([
+      db.doc(paths.peopleSummary(caller.libraryId)).get(),
+      db.doc(paths.tagsSummary(caller.libraryId)).get(),
+    ]);
+    const plan = parseSearchQuery(query, {
+      people: listPeople(people.data() as PeopleSummaryDoc | undefined, { hidden: true }),
+      tags: listTags(tags.data() as TagsSummaryDoc | undefined),
+    });
+    const outcome = await searchItems(db, caller.libraryId, plan, embedQuery, (line) => console.log(line));
+    return { plan, ...outcome };
+  },
+);
+
+/** Where the emulated functions listen, from the emulator hub: not always the default port. */
+async function emulatedFunctionsHost(): Promise<string> {
+  const hub = process.env.FIREBASE_EMULATOR_HUB;
+  if (!hub) return '127.0.0.1:5001';
+  const emulators = (await (await fetch(`http://${hub}/emulators`)).json()) as { functions?: { host: string; port: number } };
+  return emulators.functions ? `${emulators.functions.host}:${emulators.functions.port}` : '127.0.0.1:5001';
+}
+
+const processorUrl = async () =>
   EMULATED
-    ? `http://127.0.0.1:5001/${PROJECT}/${REGION}/processUpload`
+    ? `http://${await emulatedFunctionsHost()}/${PROJECT}/${REGION}/processUpload`
     : `https://${REGION}-${PROJECT}.cloudfunctions.net/processUpload`;
 
 /**
@@ -254,7 +498,7 @@ const processorUrl = () =>
  * started. The processor carries on by itself after this call hangs up.
  */
 async function startProcessor(libraryId: string, uploadId: string): Promise<boolean> {
-  const url = processorUrl();
+  const url = await processorUrl();
   let headers = new Headers();
   if (!EMULATED) {
     // Only this service account may call the processor. The token proves that is who is calling.
@@ -395,6 +639,7 @@ export const processUpload = onRequest(
     const processor = {
       catalog: catalog(),
       store: openStore(),
+      analyzer: openAnalyzer(),
       maxVideoSec: MAX_CLOUD_VIDEO_SEC,
       log: (line: string) => console.log(`[${libraryId}] ${line}`),
     };
@@ -418,3 +663,173 @@ export const processUpload = onRequest(
     }
   },
 );
+
+/**
+ * Groups every face into people again, in libraries where faces were found or
+ * people changed since the last time. New faces are recognised as they come
+ * in; this finds the people among the faces that were not.
+ */
+export const regroupPeople = onSchedule(
+  { schedule: 'every day 03:00', timeoutSeconds: 1800, memory: '4GiB', cpu: 2, maxInstances: 1 },
+  async () => {
+    const db = getFirestore();
+    const similarity = await ortDotProducts();
+    for (const libraryId of await dirtyLibraries(db)) {
+      const result = await reclusterLibrary(db, libraryId, { similarity, log: (line) => console.log(`[${libraryId}] ${line}`) });
+      console.log(`[${libraryId}] regrouped`, result);
+      // Dates are checked against people, who may have changed.
+      await markCleanupDirty(db, libraryId);
+    }
+  },
+);
+
+/** Every night, after people are regrouped, the cleanup queues of libraries with anything new. */
+export const reviewCleanup = onSchedule(
+  { schedule: 'every day 04:00', timeoutSeconds: 1800, memory: '4GiB', cpu: 2, maxInstances: 1 },
+  async () => {
+    const db = getFirestore();
+    for (const libraryId of await cleanupDirtyLibraries(db)) {
+      console.log(`[${libraryId}] reviewed`, await reviewLibrary(db, libraryId, { log: (line) => console.log(`[${libraryId}] ${line}`) }));
+    }
+  },
+);
+
+function requireItemIds(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_CLEANUP_ITEMS || !value.every((id) => typeof id === 'string' && ITEM_ID_PATTERN.test(id))) {
+    throw new HttpsError('invalid-argument', `Between 1 and ${MAX_CLEANUP_ITEMS} items are required.`);
+  }
+  return [...new Set(value as string[])];
+}
+
+/** Keeps items a cleanup queue put up, so they are not put up for it again. */
+export const dismissFlags = onCall<{ libraryId?: unknown; itemIds?: unknown; flag?: unknown }>(async (request) => {
+  const caller = requireAdmin(request);
+  const itemIds = requireItemIds(request.data.itemIds);
+  const flag = request.data.flag;
+  if (typeof flag !== 'string' || !ITEM_FLAGS.includes(flag as ItemFlag)) throw new HttpsError('invalid-argument', 'A queue is required.');
+  return peopleEdit(() => dismissFlag(getFirestore(), caller.libraryId, caller.uid, itemIds, flag as ItemFlag));
+});
+
+/** Settles a group of duplicates: keeps some, and deletes the rest with their files. */
+export const settleDupes = onCall<{ libraryId?: unknown; groupId?: unknown; keep?: unknown }>(
+  { secrets: storeSecrets, timeoutSeconds: 300 },
+  async (request) => {
+    const caller = requireAdmin(request);
+    const groupId = requireId(request.data.groupId, DUPE_GROUP_ID_PATTERN, 'A group of duplicates');
+    const keep = requireItemIds(request.data.keep);
+    return peopleEdit(() => settleDupeGroup(getFirestore(), openStore(), caller.libraryId, caller.uid, groupId, keep));
+  },
+);
+
+/** Dates an item as its faces suggest. */
+export const acceptDate = onCall<{ libraryId?: unknown; itemId?: unknown }>(async (request) => {
+  const caller = requireAdmin(request);
+  const itemId = requireId(request.data.itemId, ITEM_ID_PATTERN, 'An item');
+  return peopleEdit(() => acceptDateEdit(getFirestore(), caller.libraryId, caller.uid, itemId));
+});
+
+/** Deletes a screen of a cleanup queue at once, files and all. */
+export const deleteItems = onCall<{ libraryId?: unknown; itemIds?: unknown }>({ secrets: storeSecrets, timeoutSeconds: 300 }, async (request) => {
+  const caller = requireAdmin(request);
+  const itemIds = requireItemIds(request.data.itemIds);
+  const items = catalog();
+  let deleted = 0;
+  await mapConcurrent(itemIds, 4, async (itemId) => {
+    if (!(await items.removeItem(caller.libraryId, itemId))) return;
+    await removeItemObjects(openStore(), caller.libraryId, itemId);
+    deleted++;
+  });
+  if (deleted > 0) await recountCleanup(getFirestore(), caller.libraryId);
+  return { deleted };
+});
+
+/** Marks a face the detector missed, around a box the person drew, and says who it is. */
+export const drawFace = onCall<{ libraryId?: unknown; itemId?: unknown; box?: unknown; sec?: unknown; personId?: unknown; name?: unknown }>(
+  { ...PEOPLE_EDIT_OPTIONS, timeoutSeconds: 120, secrets: storeSecrets },
+  async (request) => {
+    const caller = requireMember(request);
+    const itemId = requireId(request.data.itemId, ITEM_ID_PATTERN, 'An item');
+    const personId = optionalPersonId(request.data.personId);
+    if (!personId && typeof request.data.name !== 'string') throw new HttpsError('invalid-argument', 'A person or a name is required.');
+    return peopleEdit(() =>
+      drawFaceEdit({ db: getFirestore(), store: openStore(), vision: visionForCalls() }, caller.libraryId, caller.uid, {
+        itemId,
+        box: request.data.box,
+        sec: request.data.sec,
+        personId,
+        name: request.data.name,
+      }),
+    );
+  },
+);
+
+/** Adds tags to items or takes them off. Any member may, as with faces. */
+export const tagItems = onCall<{ libraryId?: unknown; itemIds?: unknown; add?: unknown; remove?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireMember(request);
+  const itemIds = requireItemIds(request.data.itemIds);
+  return peopleEdit(() => tagItemsEdit(getFirestore(), caller.libraryId, caller.uid, { itemIds, add: request.data.add, remove: request.data.remove }));
+});
+
+/** Renames a tag on every item, or merges it into another. */
+export const renameTag = onCall<{ libraryId?: unknown; tag?: unknown; into?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireAdmin(request);
+  return peopleEdit(() => renameTagEdit(getFirestore(), caller.libraryId, caller.uid, { tag: request.data.tag, into: request.data.into }));
+});
+
+/** Stops the analysis suggesting a tag, or lets it again. */
+export const blockTag = onCall<{ libraryId?: unknown; tag?: unknown; blocked?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireAdmin(request);
+  return peopleEdit(() => blockTagEdit(getFirestore(), caller.libraryId, caller.uid, { tag: request.data.tag, blocked: request.data.blocked }));
+});
+
+/** Gives a selection of items one date or one event. */
+export const editItems = onCall<{ libraryId?: unknown; itemIds?: unknown; date?: unknown; event?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireAdmin(request);
+  const itemIds = requireItemIds(request.data.itemIds);
+  const { date, event } = request.data;
+  if (date !== undefined && typeof date !== 'string') throw new HttpsError('invalid-argument', 'A date is written as text.');
+  if (event !== undefined && event !== null && (typeof event !== 'string' || event.length > EVENT_MAX_LENGTH)) {
+    throw new HttpsError('invalid-argument', `An event name is up to ${EVENT_MAX_LENGTH} characters.`);
+  }
+  const taken = date === undefined ? undefined : date.trim() === '' ? UNDATED : parseDateInput(date);
+  if (taken === null) throw new HttpsError('invalid-argument', 'That date is not valid. Use 1990s, 1994, 1994-12 or 1994-12-25.');
+  const named = event === undefined ? undefined : (event?.replace(/\s+/g, ' ').trim() || null);
+  return peopleEdit(() => editItemsEdit(getFirestore(), caller.libraryId, caller.uid, { itemIds, date: taken, event: named }));
+});
+
+/** Renames, dates, adds or takes away a video's chapters. Admins only, as with an item's date. */
+export const editChapters = onCall<{ libraryId?: unknown; itemId?: unknown; chapters?: unknown }>(PEOPLE_EDIT_OPTIONS, async (request) => {
+  const caller = requireAdmin(request);
+  const itemId = requireId(request.data.itemId, ITEM_ID_PATTERN, 'A video');
+  const raw = request.data.chapters;
+  if (!Array.isArray(raw) || raw.length > CHAPTERS_MAX) throw new HttpsError('invalid-argument', `Up to ${CHAPTERS_MAX} chapters are required.`);
+  const chapters: ChapterInput[] = raw.map((entry: unknown) => {
+    const { startSec, title, date, event } = (entry ?? {}) as Record<string, unknown>;
+    if (typeof startSec !== 'number' || !Number.isFinite(startSec)) throw new HttpsError('invalid-argument', 'Each chapter needs a start time.');
+    if (typeof title !== 'string' || title.length > CHAPTER_TITLE_MAX_LENGTH) {
+      throw new HttpsError('invalid-argument', `A chapter's name is up to ${CHAPTER_TITLE_MAX_LENGTH} characters.`);
+    }
+    if (typeof date !== 'string') throw new HttpsError('invalid-argument', 'A date is written as text.');
+    const taken = date.trim() === '' ? UNDATED : parseDateInput(date);
+    if (taken === null) throw new HttpsError('invalid-argument', 'That date is not valid. Use 1990s, 1994, 1994-12 or 1994-12-25.');
+    if (event !== null && (typeof event !== 'string' || event.length > EVENT_MAX_LENGTH)) {
+      throw new HttpsError('invalid-argument', `An event name is up to ${EVENT_MAX_LENGTH} characters.`);
+    }
+    return {
+      startSec: Math.round(startSec * 10) / 10,
+      title: title.replace(/\s+/g, ' ').trim(),
+      ...taken,
+      event: event?.replace(/\s+/g, ' ').trim() || null,
+    };
+  });
+  return peopleEdit(() => editChaptersEdit(getFirestore(), caller.libraryId, caller.uid, { itemId, chapters }));
+});
+
+/** Says two people the clustering put up as maybe one are two. */
+export const dismissMerge = onCall<{ libraryId?: unknown; a?: unknown; b?: unknown }>(async (request) => {
+  const caller = requireAdmin(request);
+  const a = requireId(request.data.a, PERSON_ID_PATTERN, 'A person');
+  const b = requireId(request.data.b, PERSON_ID_PATTERN, 'A person');
+  await dismissMergeEdit(getFirestore(), caller.libraryId, a, b);
+  return { status: 'dismissed' as const };
+});

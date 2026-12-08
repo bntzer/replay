@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { useEffect, useState } from 'react';
-import { paths, type FavoriteDoc, type ItemDoc, type ProgressDoc } from '@replay/shared';
+import { paths, type FavoriteDoc, type ItemDoc, type ItemFlag, type ProgressDoc, type SearchPlan } from '@replay/shared';
 import { db, functions } from '../firebase.ts';
 import type { Item } from './buckets.ts';
 
@@ -65,6 +65,58 @@ interface MemberRef {
 
 export const removeMember = httpsCallable<MemberRef, unknown>(functions, 'removeMember');
 export const setMemberRole = httpsCallable<MemberRef & { role: 'admin' | 'member' }, unknown>(functions, 'setMemberRole');
+export const setAiSettings = httpsCallable<{ libraryId: string; cloudCaptions: boolean }, { cloudCaptions: boolean }>(functions, 'setAiSettings');
+
+interface EditResult {
+  /** Null when nothing changed. */
+  editId: string | null;
+  changed: number;
+}
+interface FacesRef {
+  libraryId: string;
+  faceIds: string[];
+}
+
+export const nameFaces = httpsCallable<FacesRef & ({ personId: string } | { name: string }), EditResult & { personId: string }>(functions, 'nameFaces');
+export const confirmFaces = httpsCallable<FacesRef & { personId: string }, EditResult>(functions, 'confirmFaces');
+export const rejectFaces = httpsCallable<FacesRef & { personId: string }, EditResult>(functions, 'rejectFaces');
+export const ignoreFaces = httpsCallable<FacesRef & { ignored: boolean }, EditResult>(functions, 'ignoreFaces');
+export type PersonChanges = Partial<{
+  name: string;
+  aliases: string[];
+  born: number | null;
+  relationship: string | null;
+  memberUid: string | null;
+  hidden: boolean;
+  coverFaceId: string;
+}>;
+export const updatePerson = httpsCallable<{ libraryId: string; personId: string; changes: PersonChanges }, EditResult>(functions, 'updatePerson');
+export const mergePeople = httpsCallable<{ libraryId: string; from: string[]; into: string }, EditResult>(functions, 'mergePeople');
+export const splitPerson = httpsCallable<FacesRef & { name?: string }, EditResult & { personId: string }>(functions, 'splitPerson');
+export const undoEdit = httpsCallable<{ libraryId: string; editId: string }, EditResult>(functions, 'undoEdit');
+
+export const dismissFlags = httpsCallable<{ libraryId: string; itemIds: string[]; flag: ItemFlag }, EditResult>(functions, 'dismissFlags');
+export const settleDupes = httpsCallable<{ libraryId: string; groupId: string; keep: string[] }, EditResult & { deleted: number }>(functions, 'settleDupes');
+export const acceptDate = httpsCallable<{ libraryId: string; itemId: string }, EditResult>(functions, 'acceptDate');
+export const deleteItems = httpsCallable<{ libraryId: string; itemIds: string[] }, { deleted: number }>(functions, 'deleteItems');
+export const dismissMerge = httpsCallable<{ libraryId: string; a: string; b: string }, unknown>(functions, 'dismissMerge');
+
+export const tagItems = httpsCallable<{ libraryId: string; itemIds: string[]; add?: string[]; remove?: string[] }, EditResult>(functions, 'tagItems');
+export const renameTag = httpsCallable<{ libraryId: string; tag: string; into: string }, EditResult>(functions, 'renameTag');
+export const blockTag = httpsCallable<{ libraryId: string; tag: string; blocked: boolean }, EditResult>(functions, 'blockTag');
+/** A date as typed (empty for undated), an event (null for none), or both. */
+export const editItems = httpsCallable<{ libraryId: string; itemIds: string[]; date?: string; event?: string | null }, EditResult>(functions, 'editItems');
+/** A box on a photo; on a video a moment, `sec`, with or without a box. */
+export const drawFace = httpsCallable<
+  { libraryId: string; itemId: string; box?: [number, number, number, number]; sec?: number } & ({ personId: string } | { name: string }),
+  EditResult & { faceId: string; personId: string; recognisable: boolean }
+>(functions, 'drawFace');
+
+/** Every chapter of a video as it should be. A date as typed, empty for none. */
+export const editChapters = httpsCallable<
+  { libraryId: string; itemId: string; chapters: Array<{ startSec: number; title: string; date: string; event: string | null }> },
+  EditResult
+>(functions, 'editChapters');
 
 export { failureMessage } from './failure.ts';
 
@@ -108,3 +160,18 @@ export function useItemsById(libraryId: string, ids: readonly string[], refresh:
   }, [libraryId, key, refresh]);
   return items;
 }
+
+export interface MomentAnswer {
+  itemId: string;
+  sec: number;
+  source: 'picture' | 'speech';
+  text: string | null;
+}
+
+export interface SearchAnswer {
+  plan: SearchPlan;
+  hits: Array<{ itemId: string; score: number | null }>;
+  method: 'picture' | 'people' | 'tags' | 'none';
+  moments: MomentAnswer[];
+}
+export const searchLibrary = httpsCallable<{ libraryId: string; query: string }, SearchAnswer>(functions, 'searchLibrary');

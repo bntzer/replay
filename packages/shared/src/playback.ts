@@ -15,6 +15,8 @@ export const thumbKey = (libraryId: string, itemId: string) => `${viewPrefix(lib
 /** Screen-sized picture: the photo itself, or a video's poster. */
 export const screenKey = (libraryId: string, itemId: string) => `${viewPrefix(libraryId, itemId)}screen.jpg`;
 export const masterKey = (libraryId: string, itemId: string) => `${viewPrefix(libraryId, itemId)}master.m3u8`;
+/** A face's picture, cut from the photo or the video frame it was found in. */
+export const faceKey = (libraryId: string, faceId: string) => `${viewPrefix(libraryId, faceId.slice(0, 16))}face-${faceId.slice(17)}.jpg`;
 /** The motion of a Live Photo. */
 export const liveKey = (libraryId: string, itemId: string) => `${viewPrefix(libraryId, itemId)}live.mp4`;
 

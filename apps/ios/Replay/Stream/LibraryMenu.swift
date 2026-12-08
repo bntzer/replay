@@ -2,6 +2,9 @@ import SwiftUI
 
 /// The menu in the corner: which library this is, the others to switch to, and signing out.
 struct LibraryMenu: View {
+    /// Starts picking photos and videos to change together.
+    let onPick: () -> Void
+
     @Environment(LibraryModel.self) private var library
     @Environment(AuthModel.self) private var auth
     @Environment(\.openURL) private var openURL
@@ -15,10 +18,14 @@ struct LibraryMenu: View {
                         library.switchLibrary(to: choice.id)
                     }
                 }
+                Button("Pick photos and videos", systemImage: "checkmark.circle", action: onPick)
                 if library.isAdmin {
-                    // Members, invites and the upload queue are looked after on the web.
+                    // Members, invites, the upload queue and the clean-up queues are looked after on the web.
                     Button("Manage the library", systemImage: "person.2") {
                         openURL(AppConfig.webBaseURL.appending(path: "admin"))
+                    }
+                    Button("Clean up the library", systemImage: "sparkles") {
+                        openURL(AppConfig.webBaseURL.appending(path: "cleanup"))
                     }
                 }
             } header: {

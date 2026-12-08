@@ -21,8 +21,9 @@ struct PhotoPage: View {
             ZoomablePhoto(
                 image: image,
                 aspect: item.aspectRatio,
-                // The motion is shown at the photo's natural size, so zooming is put away while it plays.
-                zoomLocked: moving,
+                // The motion is shown at the photo's natural size, and the boxes round faces fit the photo
+                // as it is fitted to the screen, so zooming is put away for both.
+                zoomLocked: moving || (isCurrent && (state.facesShown || state.drawing)),
                 onTap: { withAnimation(.easeInOut(duration: 0.2)) { state.barsHidden.toggle() } },
                 onPress: item.isLive ? { pressed in pressed ? startMotion() : stopMotion() } : nil
             )
@@ -50,6 +51,19 @@ struct PhotoPage: View {
             }
         }
         .ignoresSafeArea()
+        .overlay {
+            if isCurrent, image != nil, state.facesShown || state.drawing {
+                FaceLayer(
+                    aspect: item.aspectRatio,
+                    faces: state.drawing ? [] : state.faces,
+                    people: library.people,
+                    drawing: state.drawing,
+                    onFace: { state.faceSheet = $0 },
+                    onBox: { state.mark = MarkRequest(item: item, box: $0) }
+                )
+                .ignoresSafeArea()
+            }
+        }
         .overlay(alignment: .topLeading) {
             if item.isLive, !state.barsHidden {
                 liveBadge.padding(.top, ViewerMetrics.topBarHeight + 8).padding(.leading, 12)
@@ -205,9 +219,12 @@ struct ZoomablePhoto: UIViewRepresentable {
         view.aspect = aspect.isFinite && aspect > 0 ? aspect : 1
         if view.imageView.image !== image { view.imageView.image = image }
         if zoomLocked, view.zoomScale != 1 { view.setZoomScale(1, animated: true) }
+        view.maximumZoomScale = zoomLocked ? 1 : ZoomView.maximumZoom
     }
 
     final class ZoomView: UIScrollView, UIScrollViewDelegate {
+        static let maximumZoom: CGFloat = 5
+
         let imageView = UIImageView()
         let press = UILongPressGestureRecognizer()
         var onTap: (() -> Void)?
@@ -223,7 +240,7 @@ struct ZoomablePhoto: UIViewRepresentable {
             super.init(frame: frame)
             delegate = self
             minimumZoomScale = 1
-            maximumZoomScale = 5
+            maximumZoomScale = Self.maximumZoom
             showsVerticalScrollIndicator = false
             showsHorizontalScrollIndicator = false
             contentInsetAdjustmentBehavior = .never
@@ -281,6 +298,7 @@ struct ZoomablePhoto: UIViewRepresentable {
         }
 
         @objc private func doubleTapped(_ gesture: UITapGestureRecognizer) {
+            guard maximumZoomScale > 1 else { return }
             if zoomScale > 1 {
                 setZoomScale(1, animated: true)
                 return

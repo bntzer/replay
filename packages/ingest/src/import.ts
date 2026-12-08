@@ -11,6 +11,7 @@ import {
 import {
   LIVE_MAX_SEC,
   SummaryDelta,
+  analyzeNewItem,
   chooseDate,
   dateFromModified,
   hashFile,
@@ -18,6 +19,7 @@ import {
   probeFile,
   processItem,
   readExifFacts,
+  type Analyzer,
   type Catalog,
   type DeinterlaceMode,
   type MediaStore,
@@ -42,6 +44,8 @@ export interface ImportOptions {
   store: MediaStore | null;
   /** Null when only writing to a folder. Nothing is recorded in that case. */
   catalog: Catalog | null;
+  /** Finds faces and tags in each file as it is added. Null leaves that to `replay analyze`. */
+  analyzer?: Analyzer | null;
   explicitDate: TakenDate | null;
   explicitEvent: string | null;
   useMetadataDate: boolean;
@@ -384,6 +388,11 @@ export async function runImport(options: ImportOptions): Promise<number> {
         },
       );
       const outcome = catalog ? await catalog.saveItem(libraryId, result.itemId, result.item, delta) : 'created';
+      if (catalog && options.analyzer) {
+        progress.set(item.file.path, `${name}: looking for faces and tags`);
+        showProgress();
+        await analyzeNewItem(options.analyzer, libraryId, result.itemId, log);
+      }
       totals.added += 1;
       addedLine = `${name} (${result.summary})`;
       // Videos are few and slow, so each gets a line. Photos would scroll past by the thousand.

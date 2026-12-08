@@ -1,7 +1,7 @@
 import FirebaseFirestore
 import SwiftUI
 
-/// A set of items that is not the whole stream: one event, or someone's favourites.
+/// A set of items that is not the whole stream: one event, one person, or someone's favourites.
 /// The Swift counterpart of `ItemsView` in `apps/web/src/stream/ItemsPages.tsx`.
 struct ItemsScreen: View {
     let title: String
@@ -11,13 +11,19 @@ struct ItemsScreen: View {
     /// False while `items` is only what this phone remembers, which may be missing newer ones.
     var fresh = true
     let empty: String
-    let onEvent: (String) -> Void
+    let onRoute: (Route) -> Void
+    /// For videos, the second to open them at, by item ID.
+    var jumpTo: [String: Double] = [:]
+    /// Shown above the filter. It sits in the grid, so it is given what it needs rather than reading the environment.
+    var extra: AnyView?
 
     @Environment(LibraryModel.self) private var library
     @AppStorage("replay.streamOrder") private var order = StreamOrder.newest
     @AppStorage("replay.kindFilter") private var filter = KindFilter.all
     @State private var grid = GridController()
     @State private var viewer: ViewerState?
+    @State private var selection = Selection()
+    @State private var done: EditDone?
 
     /// The items of the kind being shown, a section to each month they fall in.
     private var sections: [GridSection] {
@@ -42,11 +48,14 @@ struct ItemsScreen: View {
         Group {
             if let items {
                 if items.isEmpty {
-                    Text(empty)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(40)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: 0) {
+                        if let extra { extra }
+                        Text(empty)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(40)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 } else {
                     ZStack {
                         StreamGrid(
@@ -55,12 +64,14 @@ struct ItemsScreen: View {
                             context: TileContext(
                                 libraryID: library.libraryID,
                                 session: library.mediaSession,
-                                favorites: library.favorites
+                                favorites: library.favorites,
+                                picked: selection.active ? selection.ids : nil,
+                                jumpTo: jumpTo
                             ),
                             controller: grid,
                             header: { header },
-                            onOpen: { item, _ in viewer = ViewerState(section: ViewerSource.single, item: item) },
-                            onEvent: onEvent
+                            onOpen: { item, _ in open(item) },
+                            onEvent: { onRoute(.event($0)) }
                         )
                         .ignoresSafeArea()
                         if sections.isEmpty {
@@ -73,13 +84,37 @@ struct ItemsScreen: View {
             }
         }
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(title)
+        .navigationTitle(selection.active ? "Pick" : title)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(selection.active)
         .toolbarBackground(Theme.background, for: .navigationBar)
+        .toolbar {
+            if items?.isEmpty == false {
+                Button(selection.active ? "Done" : "Pick") {
+                    selection.active ? selection.stop() : selection.start()
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let done { UndoNote(done: done) { self.done = nil } }
+                if selection.active { SelectionBar(selection: selection) { done = $0 } }
+            }
+        }
         .fullScreenCover(item: $viewer, onDismiss: { library.playback.stop() }) { state in
-            ViewerScreen(source: .list(ordered, fresh: fresh), state: state, onEvent: onEvent)
+            ViewerScreen(source: .list(ordered, fresh: fresh), state: state, onRoute: onRoute)
                 .environment(library)
         }
+    }
+
+    private func open(_ item: Item) {
+        if selection.active {
+            selection.toggle(item)
+            return
+        }
+        let state = ViewerState(section: ViewerSource.single, item: item)
+        if let sec = jumpTo[item.id] { state.startAt = (item.id, sec) }
+        viewer = state
     }
 
     private var header: some View {
@@ -87,6 +122,7 @@ struct ItemsScreen: View {
             if !subtitle.isEmpty {
                 Text(subtitle).font(.footnote).foregroundStyle(.secondary)
             }
+            if let extra { extra }
             KindFilterControl(filter: $filter)
         }
         .padding(.horizontal, 12)
@@ -108,7 +144,7 @@ extension Item: Hashable {
 /// Everything filed under one event.
 struct EventScreen: View {
     let name: String
-    let onEvent: (String) -> Void
+    let onRoute: (Route) -> Void
 
     @Environment(LibraryModel.self) private var library
     @State private var items: [Item]?
@@ -122,7 +158,7 @@ struct EventScreen: View {
             fresh: fresh,
             empty: "There is nothing filed under this event any more.",
             // Already here.
-            onEvent: { if $0 != name { onEvent($0) } }
+            onRoute: { if $0 != .event(name) { onRoute($0) } }
         )
         .task(id: name) {
             items = nil
@@ -155,7 +191,7 @@ struct EventScreen: View {
 
 /// The things one person has marked with a heart. Nobody else sees them.
 struct FavoritesScreen: View {
-    let onEvent: (String) -> Void
+    let onRoute: (Route) -> Void
 
     @Environment(LibraryModel.self) private var library
     /// Everything that was a favourite at any point during this visit, so that
@@ -169,7 +205,7 @@ struct FavoritesScreen: View {
             subtitle: "Only you see these.",
             items: items,
             empty: "Nothing yet. Open a photo or video and tap the heart to keep it here.",
-            onEvent: onEvent
+            onRoute: onRoute
         )
         .onChange(of: library.favorites, initial: true) {
             let added = library.favorites.subtracting(shown).sorted()

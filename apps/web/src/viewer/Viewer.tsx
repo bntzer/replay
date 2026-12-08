@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { Link } from 'react-router';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import {
   CAPTION_MAX_LENGTH,
   EVENT_MAX_LENGTH,
@@ -12,8 +12,15 @@ import {
 } from '@replay/shared';
 import { deleteItem, failureMessage, setFavorite, updateItem } from '../data/actions.ts';
 import type { Item } from '../data/buckets.ts';
+import { useItemFaces } from '../data/faces.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
+import { useCaptions } from '../data/transcript.ts';
+import type { PlayerHandle } from '../player/Player.tsx';
 import { liveUrl, originalUrl, screenUrl, thumbUrl } from '../data/media.ts';
+import { DrawLayer, DrawPanel, FaceBoxes, FacePanel, PeopleChips, type Box } from '../people/FaceOverlay.tsx';
+import { ItemTags } from './ItemTags.tsx';
+import { VideoDetails } from './VideoDetails.tsx';
+import { UndoBar, type Done } from '../people/UndoBar.tsx';
 import {
   BackIcon,
   Button,
@@ -21,6 +28,7 @@ import {
   DownloadIcon,
   EditIcon,
   ErrorNote,
+  FaceIcon,
   HeartFilledIcon,
   HeartIcon,
   INPUT_CLASS,
@@ -52,8 +60,8 @@ const ACTION =
   'flex size-11 items-center justify-center rounded-full text-stone-100 transition hover:bg-white/15 ' +
   'focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-40';
 
-/** A photo, with its Live Photo motion where it has one. */
-function Photo({ item, token, libraryId }: { item: Item; token: string; libraryId: string }) {
+/** A photo, with its Live Photo motion where it has one. `children` are laid over it, sized to the picture. */
+function Photo({ item, token, libraryId, children }: { item: Item; token: string; libraryId: string; children?: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
   const [moving, setMoving] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -104,7 +112,7 @@ function Photo({ item, token, libraryId }: { item: Item; token: string; libraryI
       />
       <img
         src={screenUrl(token, libraryId, item.id)}
-        alt={item.caption || item.event || 'Photo'}
+        alt={item.caption || item.aiCaption || item.event || 'Photo'}
         draggable={false}
         onLoad={() => setLoaded(true)}
         className="absolute inset-0 size-full object-contain"
@@ -143,9 +151,12 @@ function Photo({ item, token, libraryId }: { item: Item; token: string; libraryI
           </button>
         </>
       )}
+      {children}
     </div>
   );
 }
+
+const SHOW_FACES = 'replay.showFaces';
 
 interface ItemEdit {
   caption: string;
@@ -176,7 +187,14 @@ function EditForm({ item, onSave, onCancel }: { item: Item; onSave: (edit: ItemE
   return (
     <form onSubmit={save} className="space-y-3 rounded-xl bg-stone-900 p-4">
       <label className="block text-sm">
-        <span className="mb-1 block text-stone-400">Caption</span>
+        <span className="mb-1 flex items-baseline gap-2 text-stone-400">
+          Caption
+          {item.aiCaption && caption.trim() !== item.aiCaption && (
+            <button type="button" onClick={() => setCaption(item.aiCaption!)} className="text-xs text-amber-400 hover:underline">
+              Use Gemini’s caption
+            </button>
+          )}
+        </span>
         <textarea
           rows={2}
           maxLength={CAPTION_MAX_LENGTH}
@@ -221,6 +239,17 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const faces = useItemFaces(libraryId, itemId);
+  const [params] = useSearchParams();
+  const startParam = params.get('t');
+  const startSec = startParam !== null && Number.isFinite(Number(startParam)) ? Math.max(0, Number(startParam)) : null;
+  const player = useRef<PlayerHandle>(null);
+  const [showFaces, setShowFaces] = useState(() => localStorage.getItem(SHOW_FACES) === 'on');
+  const [faceId, setFaceId] = useState<string | null>(null);
+  /** Null unless marking a face; then the box drawn so far, if any. */
+  const [drawing, setDrawing] = useState<{ box: Box | null } | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const closeDone = useCallback(() => setDone(null), []);
 
   // A change made here reaches the list before, or after, the server answers. While one is under way the
   // item going missing from the list is our own doing, and no reason to close.
@@ -232,7 +261,16 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
   const found = index >= 0 ? items![index]! : null;
   if (found) lastShown.current = found;
   const item = found ?? (pending && lastShown.current?.id === itemId ? lastShown.current : null);
-  const editing = panel !== null;
+  const editing = panel !== null || faceId !== null || drawing !== null;
+  const captions = useCaptions(libraryId, item?.kind === 'video' ? itemId : null);
+
+  // Another moment of the video already playing, such as a second search result in it.
+  const shownStart = useRef(startSec);
+  useEffect(() => {
+    if (startSec === null || startSec === shownStart.current) return;
+    shownStart.current = startSec;
+    player.current?.seek(startSec);
+  }, [startSec]);
 
   const step = useCallback(
     (direction: -1 | 1) => {
@@ -247,6 +285,8 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
   // A different item starts with its panels closed.
   useEffect(() => {
     setPanel(null);
+    setFaceId(null);
+    setDrawing(null);
     setError(null);
     setPending(null);
   }, [itemId]);
@@ -274,8 +314,11 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, media-controller')) return;
       if (event.key === 'Escape') {
-        if (editing) setPanel(null);
-        else onClose();
+        if (editing) {
+          setPanel(null);
+          setFaceId(null);
+          setDrawing(null);
+        } else onClose();
       } else if (event.key === 'ArrowLeft' && !editing) step(-1);
       else if (event.key === 'ArrowRight' && !editing) step(1);
       else return;
@@ -318,6 +361,23 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
   const time = formatTakenTime(item);
   const saved = progress.get(item.id);
   const addedBy = item.uploadedBy ? (memberNames.get(item.uploadedBy) ?? 'a former member') : null;
+
+  const selectedFace = faceId ? faces?.find((face) => face.id === faceId) : undefined;
+  const toggleFaces = () => {
+    localStorage.setItem(SHOW_FACES, showFaces ? 'off' : 'on');
+    setShowFaces(!showFaces);
+    setFaceId(null);
+    setDrawing(null);
+  };
+  const selectFace = (id: string) => {
+    setPanel(null);
+    setFaceId(id);
+  };
+  const startDrawing = () => {
+    setPanel(null);
+    setFaceId(null);
+    setDrawing({ box: null });
+  };
 
   const toggleFavorite = () => {
     void setFavorite(libraryId, user.uid, item.id, !favorite).catch(() => setError('Could not save that. Check your connection.'));
@@ -397,6 +457,18 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
         >
           {favorite ? <HeartFilledIcon /> : <HeartIcon />}
         </button>
+        {item.kind === 'photo' && faces && (
+          <button
+            type="button"
+            onClick={toggleFaces}
+            aria-pressed={showFaces}
+            aria-label={showFaces ? 'Hide the faces' : 'Show who is who'}
+            title={showFaces ? 'Hide the faces' : 'Show who is who'}
+            className={`${ACTION} ${showFaces ? 'text-amber-400' : ''}`}
+          >
+            <FaceIcon />
+          </button>
+        )}
         <a
           href={originalUrl(mediaToken, item.original.key)}
           download={item.original.fileName}
@@ -409,7 +481,11 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
         {isAdmin && (
           <button
             type="button"
-            onClick={() => setPanel(panel === 'edit' ? null : 'edit')}
+            onClick={() => {
+              setFaceId(null);
+              setDrawing(null);
+              setPanel(panel === 'edit' ? null : 'edit');
+            }}
             aria-expanded={panel === 'edit'}
             aria-label="Edit the caption, event and date"
             title="Edit the caption, event and date"
@@ -421,7 +497,11 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
         {canDelete && (
           <button
             type="button"
-            onClick={() => setPanel(panel === 'delete' ? null : 'delete')}
+            onClick={() => {
+              setFaceId(null);
+              setDrawing(null);
+              setPanel(panel === 'delete' ? null : 'delete');
+            }}
             aria-expanded={panel === 'delete'}
             aria-label="Delete"
             title="Delete"
@@ -449,11 +529,19 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
                 width: item.width,
                 height: item.height,
               }}
-              startAt={saved && isResumable(saved) ? saved.positionSec : 0}
+              startAt={startSec ?? (saved && isResumable(saved) ? saved.positionSec : 0)}
+              captions={captions && { url: captions.url, language: captions.language }}
+              ref={player}
             />
           </Suspense>
         ) : (
-          <Photo key={item.id} item={item} token={mediaToken} libraryId={libraryId} />
+          <Photo key={item.id} item={item} token={mediaToken} libraryId={libraryId}>
+            {drawing ? (
+              <DrawLayer box={drawing.box} onBox={(box) => setDrawing({ box })} />
+            ) : (
+              showFaces && faces && <FaceBoxes faces={faces} selected={faceId} onSelect={selectFace} />
+            )}
+          </Photo>
         )}
 
         {index > 0 || (onEdge && beyond?.before !== false) ? (
@@ -471,7 +559,11 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
       <footer className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-2xl space-y-2">
           {error && <ErrorNote>{error}</ErrorNote>}
-          {panel === 'edit' ? (
+          {drawing ? (
+            <DrawPanel itemId={item.id} box={drawing.box} onClose={() => setDrawing(null)} onDone={setDone} />
+          ) : selectedFace ? (
+            <FacePanel key={selectedFace.id} face={selectedFace} onClose={() => setFaceId(null)} onDone={setDone} />
+          ) : panel === 'edit' ? (
             <EditForm item={item} onSave={save} onCancel={() => setPanel(null)} />
           ) : panel === 'delete' ? (
             <div className="rounded-xl bg-stone-900 p-4">
@@ -490,7 +582,27 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
             </div>
           ) : (
             <>
-              {item.caption && <p className="text-center text-sm text-stone-100">{item.caption}</p>}
+              {item.caption ? (
+                <p className="text-center text-sm text-stone-100">{item.caption}</p>
+              ) : (
+                item.aiCaption && (
+                  <p className="text-center text-sm text-stone-400">
+                    {item.aiCaption} <span className="text-xs text-stone-500">(written by Gemini)</span>
+                  </p>
+                )
+              )}
+              {item.people && <PeopleChips personIds={item.people} />}
+              {item.kind === 'video' && (
+                <VideoDetails key={`video:${item.id}`} item={item} faces={faces} player={player} captions={captions} onSelectFace={selectFace} onDone={setDone} />
+              )}
+              {showFaces && item.kind === 'photo' && (
+                <div className="flex justify-center">
+                  <button type="button" onClick={startDrawing} className="rounded-full px-2.5 py-0.5 text-xs text-stone-400 hover:bg-stone-900 hover:text-stone-100">
+                    {faces?.length ? 'Someone missed? Mark their face' : 'No faces found. Mark one'}
+                  </button>
+                </div>
+              )}
+              <ItemTags key={item.id} item={item} />
               <p className="truncate text-center text-xs text-stone-500">
                 {addedBy ? `Added by ${addedBy} · ` : ''}
                 {item.original.fileName}
@@ -499,6 +611,7 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
           )}
         </div>
       </footer>
+      <UndoBar done={done} onClose={closeDone} />
     </div>
   );
 }

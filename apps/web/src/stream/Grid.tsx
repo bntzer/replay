@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { eventKey, formatDuration, formatTakenDate, groupItems, type StreamGroup, type StreamOrder } from '@replay/shared';
 import type { Item } from '../data/buckets.ts';
 import { thumbUrl } from '../data/media.ts';
-import { HeartFilledIcon, LiveIcon } from '../ui.tsx';
+import { CheckIcon, HeartFilledIcon, LiveIcon } from '../ui.tsx';
 
 export interface GridSection {
   key: string;
@@ -12,6 +12,8 @@ export interface GridSection {
   count: number;
   /** Null until the section has loaded. */
   items: Item[] | null;
+  /** Shown in the order given, best first, rather than by date. */
+  ranked?: boolean;
 }
 
 export interface GridHandle {
@@ -31,6 +33,16 @@ interface GridProps {
   onNear?: (keys: string[]) => void;
   /** Told which section is at the top of the screen. */
   onActive?: (key: string | null) => void;
+  /** While picking items, tiles select rather than open. */
+  selection?: GridSelection | null;
+  /** Videos to open part way, by item: "at 0:42" shows on the tile. */
+  jumpTo?: ReadonlyMap<string, number>;
+}
+
+export interface GridSelection {
+  ids: ReadonlySet<string>;
+  /** With `extend`, everything shown between the last item picked and this one. */
+  pick: (item: Item, extend: boolean, shown: readonly Item[]) => void;
 }
 
 const GAP = 4;
@@ -101,6 +113,12 @@ function buildLayout(sections: GridSection[], order: StreamOrder, width: number)
       push({ kind: 'placeholder', top, height: Math.ceil(section.count / columns) * rowHeight, section: index });
       return;
     }
+    if (section.ranked) {
+      for (let i = 0; i < section.items.length; i += columns) {
+        push({ kind: 'tiles', top, height: rowHeight, section: index, items: section.items.slice(i, i + columns) });
+      }
+      return;
+    }
     for (const group of groupsOf(section.items, order)) {
       if (hasCaption(group)) push({ kind: 'group', top, height: GROUP_HEIGHT, section: index, group });
       for (let i = 0; i < group.items.length; i += columns) {
@@ -130,38 +148,70 @@ interface TileProps {
   href: string;
   src: string | null;
   favorite: boolean;
+  jumpTo?: number;
+  /** Undefined unless items are being picked. */
+  selected?: boolean;
+  onPick?: (item: Item, extend: boolean) => void;
 }
 
-const Tile = memo(function Tile({ item, left, size, href, src, favorite }: TileProps) {
+const TILE_CLASS =
+  'absolute top-0 block overflow-hidden bg-stone-900 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400';
+
+const Tile = memo(function Tile({ item, left, size, href, src, favorite, jumpTo, selected, onPick }: TileProps) {
   const label = `${item.kind === 'video' ? 'Video' : 'Photo'}, ${formatTakenDate(item)}${item.event ? `, ${item.event}` : ''}`;
+  const style = { left, width: size, height: size };
+  if (onPick) {
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={selected}
+        onClick={(event) => onPick(item, event.shiftKey)}
+        className={`${TILE_CLASS} cursor-default select-none`}
+        style={style}
+      >
+        <TileContent item={item} src={src} favorite={favorite} jumpTo={jumpTo} />
+        <span className={`absolute inset-0 transition ${selected ? 'bg-amber-400/25 ring-4 ring-amber-400 ring-inset' : 'hover:bg-white/10'}`} />
+        <span
+          className={`absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full ring-2 ${
+            selected ? 'bg-amber-400 text-stone-950 ring-amber-400' : 'bg-black/30 ring-white/80'
+          }`}
+        >
+          {selected && <CheckIcon className="size-4" />}
+        </span>
+      </button>
+    );
+  }
   return (
-    <Link
-      to={href}
-      state={VIEWER_STATE}
-      aria-label={label}
-      className="absolute top-0 block overflow-hidden bg-stone-900 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-      style={{ left, width: size, height: size }}
-    >
+    <Link to={href} state={VIEWER_STATE} aria-label={label} className={TILE_CLASS} style={style}>
+      <TileContent item={item} src={src} favorite={favorite} jumpTo={jumpTo} />
+    </Link>
+  );
+});
+
+function TileContent({ item, src, favorite, jumpTo }: Pick<TileProps, 'item' | 'src' | 'favorite' | 'jumpTo'>) {
+  return (
+    <>
       {src && (
         // Fetched with CORS so the service worker may keep a copy of it.
         <img src={src} crossOrigin="anonymous" alt="" decoding="async" draggable={false} className="size-full object-cover" />
       )}
       {item.kind === 'video' && (
         <span className="absolute right-1.5 bottom-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium tabular-nums">
-          {formatDuration(item.durationSec ?? 0)}
+          {jumpTo === undefined ? formatDuration(item.durationSec ?? 0) : `at ${formatDuration(jumpTo)}`}
         </span>
       )}
       {item.live && <LiveIcon className="absolute top-1.5 left-1.5 size-4 text-white drop-shadow-[0_0_2px_rgb(0_0_0/0.8)]" />}
       {favorite && <HeartFilledIcon className="absolute top-1.5 right-1.5 size-4 text-amber-400 drop-shadow-[0_0_2px_rgb(0_0_0/0.8)]" />}
-    </Link>
+    </>
   );
-});
+}
 
 /**
  * The grid of thumbnails. Only the rows on or near the screen exist in the
  * page, however long the library is.
  */
-export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, itemHref, onNear, onActive }: GridProps) {
+export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, itemHref, onNear, onActive, selection, jumpTo }: GridProps) {
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [range, setRange] = useState({ first: 0, last: -1 });
@@ -266,6 +316,11 @@ export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, i
   );
 
   const visible = layout.rows.slice(range.first, range.last + 1);
+  const pickWith = selection?.pick;
+  const onPick = useMemo(
+    () => pickWith && ((item: Item, extend: boolean) => pickWith(item, extend, layout.rows.flatMap((row) => (row.kind === 'tiles' ? row.items : [])))),
+    [pickWith, layout],
+  );
 
   return (
     <div ref={container} className="relative" style={{ height: layout.height }}>
@@ -325,6 +380,9 @@ export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, i
                       href={itemHref(item, section.key)}
                       src={mediaToken ? thumbUrl(mediaToken, libraryId, item.id) : null}
                       favorite={favorites.has(item.id)}
+                      jumpTo={jumpTo?.get(item.id)}
+                      selected={selection ? selection.ids.has(item.id) : undefined}
+                      onPick={onPick}
                     />
                   ))}
                 </div>

@@ -6,6 +6,8 @@
  * can never be handed another's data by a query that forgot a filter.
  */
 
+import type { Chapter, DateSuggestion, ItemAnalysis, ItemFlag, QualityFacts } from './ai.ts';
+
 export type DatePrecision = 'day' | 'month' | 'year' | 'decade' | 'unknown';
 export type ItemKind = 'photo' | 'video';
 export type ItemStatus = 'processing' | 'ready' | 'failed';
@@ -53,6 +55,40 @@ export interface ItemDoc<TS = unknown> {
   uploadedBy: string | null;
   status: ItemStatus;
   createdAt: TS;
+
+  // What the analysis found, and what people changed about it. All missing
+  // until the item has been analysed. See ai.ts.
+
+  /** People whose faces are in it, by person ID. */
+  people?: string[];
+  /** Tags shown and searched: automatic ones not taken off, and ones added by hand. */
+  tags?: string[];
+  /** Tags the analysis gave it, before people's changes. */
+  autoTags?: string[];
+  /** Tags added by hand. Analysis never removes them. */
+  manualTags?: string[];
+  /** Automatic tags a person took off. Analysis does not put them back. */
+  removedTags?: string[];
+  /** A caption written by the cloud model, when the library has that turned on. */
+  aiCaption?: string | null;
+  /** Tags the cloud model gave with its caption. Joined with `autoTags`, never shown apart. */
+  aiTags?: string[];
+  /** The decade the cloud model guessed from the picture alone, as its first year. Only ever a suggestion. */
+  aiDecade?: number | null;
+  analysis?: ItemAnalysis<TS>;
+  quality?: QualityFacts;
+  /** Why it might belong in a cleanup queue. */
+  flags?: ItemFlag[];
+  /** Flags a person looked at and kept the item anyway. */
+  dismissedFlags?: ItemFlag[];
+  dupeGroup?: string | null;
+  dateSuggestion?: DateSuggestion | null;
+  /** Videos: the stretches a long recording splits into. */
+  chapters?: Chapter[];
+  /** Someone changed the chapters, so analysis no longer replaces them. */
+  chaptersEdited?: boolean;
+  /** Videos: where the poster was taken from, when a better frame than the first was chosen. */
+  posterSec?: number;
 }
 
 /** What an admin may change about an item. */
@@ -189,6 +225,26 @@ export const paths = {
   monthsSummary: (libraryId: string) => `libraries/${libraryId}/summary/months`,
   eventsSummary: (libraryId: string) => `libraries/${libraryId}/summary/events`,
   invite: (code: string) => `invites/${code}`,
+  faces: (libraryId: string) => `libraries/${libraryId}/faces`,
+  face: (libraryId: string, faceId: string) => `libraries/${libraryId}/faces/${faceId}`,
+  people: (libraryId: string) => `libraries/${libraryId}/people`,
+  person: (libraryId: string, personId: string) => `libraries/${libraryId}/people/${personId}`,
+  embeddings: (libraryId: string) => `libraries/${libraryId}/embeddings`,
+  embedding: (libraryId: string, itemId: string) => `libraries/${libraryId}/embeddings/${itemId}`,
+  moments: (libraryId: string) => `libraries/${libraryId}/moments`,
+  moment: (libraryId: string, momentId: string) => `libraries/${libraryId}/moments/${momentId}`,
+  transcripts: (libraryId: string) => `libraries/${libraryId}/transcripts`,
+  transcript: (libraryId: string, itemId: string) => `libraries/${libraryId}/transcripts/${itemId}`,
+  dupes: (libraryId: string) => `libraries/${libraryId}/dupes`,
+  dupe: (libraryId: string, groupId: string) => `libraries/${libraryId}/dupes/${groupId}`,
+  edits: (libraryId: string) => `libraries/${libraryId}/edits`,
+  edit: (libraryId: string, editId: string) => `libraries/${libraryId}/edits/${editId}`,
+  peopleSummary: (libraryId: string) => `libraries/${libraryId}/summary/people`,
+  tagsSummary: (libraryId: string) => `libraries/${libraryId}/summary/tags`,
+  analysisSummary: (libraryId: string) => `libraries/${libraryId}/summary/analysis`,
+  peopleReview: (libraryId: string) => `libraries/${libraryId}/summary/peopleReview`,
+  cleanupSummary: (libraryId: string) => `libraries/${libraryId}/summary/cleanup`,
+  aiSettings: (libraryId: string) => `libraries/${libraryId}/settings/ai`,
 } as const;
 
 export const LIBRARY_NAME_MAX_LENGTH = 100;
@@ -238,6 +294,7 @@ export function uploadLiveOf(upload: Pick<UploadDoc, 'live'>, uploadId: string):
   return { uploadId: clipId, fileName, bytes };
 }
 export const generateLibraryId = () => randomString(16, 'abcdefghijkmnopqrstuvwxyz23456789');
+export const generatePersonId = () => randomString(16, 'abcdefghijkmnopqrstuvwxyz23456789');
 
 /**
  * A short, stable key for an event name, safe to use as a Firestore map key.

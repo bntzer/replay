@@ -1,3 +1,4 @@
+import CoreGraphics
 import Observation
 
 /// One item, and which stretch of the list it was found in.
@@ -60,6 +61,14 @@ struct ViewerSource {
     }
 }
 
+/// Someone to mark in an item: in a box drawn on a photo, or in a video at a moment.
+struct MarkRequest: Identifiable {
+    let item: Item
+    var box: CGRect?
+    var sec: Double?
+    var id: String { "\(item.id)|\(box.map { "\($0)" } ?? "")|\(sec ?? -1)" }
+}
+
 /// Which item the viewer is showing, shared between its bars and its pages.
 @MainActor
 @Observable
@@ -74,6 +83,18 @@ final class ViewerState: Identifiable {
     var playingID: String?
     /// A video to start as soon as it is shown: the one that was tapped to open the viewer.
     var autoplayID: String?
+    /// Where to start a video, rather than where it was left: a moment a search found, or where someone is first seen.
+    var startAt: (itemID: String, sec: Double)?
+    /// Boxes round the faces in the photo being shown, to say who they are.
+    var facesShown = false
+    /// Dragging across the photo draws a box round someone the detector missed.
+    var drawing = false
+    /// The faces in the item being shown. Empty until known.
+    var faces: [Face] = []
+    /// The face being said who it is.
+    var faceSheet: Face?
+    /// Someone being marked who the detector missed.
+    var mark: MarkRequest?
     /// The last item found, kept showing while an edit to it settles.
     @ObservationIgnored var lastShown: Item?
 
@@ -89,6 +110,9 @@ final class ViewerState: Identifiable {
         if page.item.id != itemID {
             playingID = nil
             autoplayID = nil
+            startAt = nil
+            drawing = false
+            faces = []
         }
         if page.section != section { section = page.section }
         if page.item.id != itemID { itemID = page.item.id }

@@ -16,6 +16,10 @@ struct MediaSession: Codable, Equatable {
     /// Screen-sized picture: the photo itself, or the still shown before a video plays.
     func screenURL(itemID: String) -> URL { url("l/\(libraryID)/i/\(itemID)/screen.jpg") }
     func masterURL(itemID: String) -> URL { url("l/\(libraryID)/i/\(itemID)/master.m3u8") }
+    /// One face, cropped from its photo or video. A face's ID starts with its item's.
+    func faceURL(faceID: String) -> URL {
+        url("l/\(libraryID)/i/\(faceID.prefix(16))/face-\(faceID.dropFirst(17)).jpg")
+    }
     /// The motion of a Live Photo.
     func liveURL(itemID: String) -> URL { url("l/\(libraryID)/i/\(itemID)/live.mp4") }
     /// The file as it was added. `key` is the one stored on the item, which only ever points into its own library.

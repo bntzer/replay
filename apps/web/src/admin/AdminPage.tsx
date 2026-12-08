@@ -3,14 +3,18 @@ import { Link } from 'react-router';
 import { formatBytes } from '@replay/shared';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { Page } from '../stream/StreamPage.tsx';
+import { AnalysisTab } from './AnalysisTab.tsx';
 import { InvitesTab } from './InvitesTab.tsx';
 import { MembersTab } from './MembersTab.tsx';
+import { TagsTab } from './TagsTab.tsx';
 import { UploadsTab } from './UploadsTab.tsx';
 
 const TABS = [
   { id: 'members', label: 'Members', panel: MembersTab },
   { id: 'invites', label: 'Invites', panel: InvitesTab },
   { id: 'uploads', label: 'Uploads', panel: UploadsTab },
+  { id: 'tags', label: 'Tags', panel: TagsTab },
+  { id: 'analysis', label: 'Analysis', panel: AnalysisTab },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];

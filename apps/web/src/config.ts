@@ -6,6 +6,11 @@ function required(name: string): string {
   return value;
 }
 
+function port(name: string, fallback: number): number {
+  const value = Number(import.meta.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
 export const config = {
   firebase: {
     apiKey: required('VITE_FIREBASE_API_KEY'),
@@ -15,4 +20,10 @@ export const config = {
   },
   mediaBaseUrl: required('VITE_MEDIA_BASE_URL').replace(/\/+$/, ''),
   useEmulators: import.meta.env.VITE_USE_EMULATORS === 'true',
+  /** For a second set of emulators beside the usual one. */
+  emulatorPorts: {
+    auth: port('VITE_AUTH_EMULATOR_PORT', 9099),
+    firestore: port('VITE_FIRESTORE_EMULATOR_PORT', 8080),
+    functions: port('VITE_FUNCTIONS_EMULATOR_PORT', 5001),
+  },
 };

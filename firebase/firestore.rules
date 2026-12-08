@@ -38,6 +38,34 @@ service cloud.firestore {
         allow read: if isMember(lib);
       }
 
+      // What the analysis found. Written by the import and by functions, which
+      // keep people's counts and the items' `people` in step, so never directly.
+      // Embeddings and video moments are read only by the search function.
+      match /faces/{faceId} {
+        allow read: if isMember(lib);
+      }
+
+      match /people/{personId} {
+        allow read: if isMember(lib);
+      }
+
+      match /transcripts/{itemId} {
+        allow read: if isMember(lib);
+      }
+
+      match /dupes/{groupId} {
+        allow read: if isMember(lib);
+      }
+
+      match /settings/{name} {
+        allow read: if isMember(lib);
+      }
+
+      // Who changed what about faces, people and tags, for undoing.
+      match /edits/{editId} {
+        allow read: if isAdmin(lib);
+      }
+
       // Members can see who else is in their library, so that "uploaded by"
       // has a name to show. Membership itself changes only through functions.
       match /members/{uid} {

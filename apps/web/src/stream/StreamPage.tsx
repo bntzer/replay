@@ -5,13 +5,10 @@ import {
   bucketLabel,
   bucketYear,
   compareBuckets,
-  eventSpanLabel,
   formatDuration,
   isResumable,
   listBuckets,
   matchesKind,
-  searchBuckets,
-  searchEvents,
   type KindFilter,
   type StreamOrder,
 } from '@replay/shared';
@@ -24,6 +21,8 @@ import { useUploadActions } from '../upload/UploadProvider.tsx';
 import { Viewer } from '../viewer/Viewer.tsx';
 import { Grid, VIEWER_STATE, displayOrder, type GridHandle, type GridSection } from './Grid.tsx';
 import { Header } from './Header.tsx';
+import { SearchResults } from './SearchResults.tsx';
+import { SelectionBar, useSelection } from './Selection.tsx';
 import { FIRST, LAST, useViewerParams } from './useViewerParams.ts';
 
 const ORDER_KEY = 'replay.streamOrder';
@@ -245,6 +244,7 @@ function Stream() {
   const [near, setNear] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const grid = useRef<GridHandle>(null);
+  const selection = useSelection();
 
   const buckets = useMemo(() => (months ? listBuckets(months, order, filter) : null), [months, order, filter]);
   const isEmpty = months !== null && listBuckets(months, order).length === 0;
@@ -405,6 +405,7 @@ function Stream() {
             <div className="flex flex-wrap gap-2">
               <KindFilterControl value={filter} onChange={setFilter} />
               <Segmented label="Order" options={ORDER_OPTIONS} value={order} onChange={setOrder} />
+              <SelectButton onClick={selection.start} />
             </div>
           </div>
           {filter !== 'all' && sections.length === 0 ? (
@@ -420,11 +421,13 @@ function Stream() {
               itemHref={itemHref}
               onNear={onNear}
               onActive={setActive}
+              selection={selection.active ? selection : null}
             />
           )}
           <Scrubber marks={marks} active={active ? markLabel(active) : null} onJump={jump} />
         </div>
       )}
+      <SelectionBar selection={selection} />
 
       {itemId && (
         <Viewer
@@ -441,55 +444,12 @@ function Stream() {
   );
 }
 
-function SearchResults({ query }: { query: string }) {
-  const { months, events } = useLibrary();
-  const matchingEvents = useMemo(() => searchEvents(events, query), [events, query]);
-  const matchingDates = useMemo(() => searchBuckets(listBuckets(months, 'newest'), query), [months, query]);
-
+/** Starts picking items, to tag, date or delete many at once. */
+export function SelectButton({ onClick }: { onClick: () => void }) {
   return (
-    <div className="mx-auto max-w-3xl pt-6">
-      {matchingDates.length > 0 && (
-        <section aria-labelledby="dates-heading">
-          <h2 id="dates-heading" className="mb-3 text-sm font-medium text-stone-400">
-            Dates
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {matchingDates.slice(0, 36).map(({ bucket, count: items }) => (
-              <li key={bucket}>
-                <Link to={`/?jump=${bucket}`} className="block rounded-full bg-stone-900 px-4 py-2 text-sm hover:bg-stone-800 hover:text-amber-300">
-                  {bucketLabel(bucket)} <span className="text-stone-500">{count(items)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {matchingEvents.length > 0 && (
-        <section aria-labelledby="events-heading" className="pt-8">
-          <h2 id="events-heading" className="mb-1 text-sm font-medium text-stone-400">
-            Events
-          </h2>
-          <ul className="divide-y divide-stone-800">
-            {matchingEvents.slice(0, 200).map((event) => (
-              <li key={event.key}>
-                <Link to={`/event/${event.key}`} className="group flex items-baseline gap-3 py-3">
-                  <span className="min-w-0 flex-1 truncate font-medium group-hover:text-amber-300">{event.name}</span>
-                  <span className="shrink-0 text-sm text-stone-400">{eventSpanLabel(event)}</span>
-                  <span className="w-14 shrink-0 text-right text-sm text-stone-500 tabular-nums">{count(event.count)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {matchingDates.length === 0 && matchingEvents.length === 0 && (
-        <p className="py-16 text-center text-stone-400">
-          No events or dates match “{query}”. Try the name of a trip or an occasion, or a year.
-        </p>
-      )}
-    </div>
+    <button type="button" onClick={onClick} className="rounded-lg px-3 py-1.5 text-sm text-stone-300 ring-1 ring-stone-700 hover:bg-stone-800 hover:text-stone-100">
+      Pick
+    </button>
   );
 }
 

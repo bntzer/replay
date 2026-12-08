@@ -123,6 +123,17 @@ final class PlayerModel {
         player.play()
     }
 
+    /// Where playback is, in seconds.
+    var currentTime: Double {
+        let time = player.currentTime().seconds
+        return time.isFinite ? time : position
+    }
+
+    func seek(to sec: Double) {
+        player.seek(to: CMTime(seconds: max(0, sec), preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        player.play()
+    }
+
     private func fail(_ message: String) {
         isLoading = false
         errorMessage = message

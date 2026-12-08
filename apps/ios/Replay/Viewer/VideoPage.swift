@@ -19,6 +19,11 @@ struct VideoPage: View {
         isCurrent && state.playingID == item.id ? library.playback.player(for: item.id) : nil
     }
 
+    /// A moment it was opened at, as from a search.
+    private var startAt: Double? {
+        state.startAt.flatMap { $0.itemID == item.id ? $0.sec : nil }
+    }
+
     /// Where to carry on from, if it was left partway through.
     private var resumeAt: Double? {
         guard let saved = library.progress[item.id], saved.isResumable else { return nil }
@@ -83,19 +88,20 @@ struct VideoPage: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(resumeAt == nil ? "Play the video" : "Carry on watching the video")
+        .accessibilityLabel(startAt != nil ? "Play the video from \(note)" : resumeAt == nil ? "Play the video" : "Carry on watching the video")
         .accessibilityValue(note)
     }
 
     private var note: String {
         let length = Dates.formatDuration(item.durationSec ?? 0)
+        if let startAt { return "\(Dates.formatDuration(startAt)) of \(length)" }
         guard let resumeAt else { return length }
         return "Carry on from \(Dates.formatDuration(resumeAt)) of \(length)"
     }
 
     private func play() {
         state.autoplayID = nil
-        library.playback.start(item: item, startAt: resumeAt ?? 0, library: library)
+        library.playback.start(item: item, startAt: startAt ?? resumeAt ?? 0, library: library)
         state.playingID = item.id
     }
 }

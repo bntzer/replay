@@ -9,7 +9,8 @@ import { db } from '../firebase.ts';
 import { BackIcon, Spinner } from '../ui.tsx';
 import { Viewer } from '../viewer/Viewer.tsx';
 import { Grid, displayOrder, type GridSection } from './Grid.tsx';
-import { KindFilterControl, NONE_OF_KIND, Page, ofKind, useKindFilter, useStreamOrder } from './StreamPage.tsx';
+import { SelectionBar, useSelection } from './Selection.tsx';
+import { KindFilterControl, NONE_OF_KIND, Page, SelectButton, ofKind, useKindFilter, useStreamOrder } from './StreamPage.tsx';
 import { useViewerParams } from './useViewerParams.ts';
 
 function sectionsFrom(items: Item[], order: StreamOrder): GridSection[] {
@@ -25,21 +26,28 @@ function sectionsFrom(items: Item[], order: StreamOrder): GridSection[] {
 }
 
 interface ItemsViewProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  /** Where the back arrow goes, and what it says. */
+  back?: { to: string; label: string };
+  /** Shown under the title: a person's details, for instance. */
+  extra?: ReactNode;
   /** Null while loading. */
   items: Item[] | null;
   /** False while `items` is only what this device remembers, which may be missing newer ones. */
   fresh?: boolean;
   empty: ReactNode;
+  /** Videos to open part way, by item ID: where the person is first seen, say. */
+  jumpTo?: ReadonlyMap<string, number>;
 }
 
-/** A set of items that is not the whole stream: one event, or someone's favourites. */
-function ItemsView({ title, subtitle, items, fresh = true, empty }: ItemsViewProps) {
+/** A set of items that is not the whole stream: one event, one person, or someone's favourites. */
+export function ItemsView({ title, subtitle, back = { to: '/', label: 'Back to all photos and videos' }, extra, items, fresh = true, empty, jumpTo }: ItemsViewProps) {
   const { libraryId, mediaToken, favorites } = useLibrary();
   const viewer = useViewerParams();
   const [order] = useStreamOrder();
   const [filter, setFilter] = useKindFilter();
+  const selection = useSelection();
 
   // A link straight to something the filter hides shows it, and everything else, rather than nothing.
   const hidden = items?.find((item) => item.id === viewer.itemId && !matchesKind(item, filter));
@@ -50,13 +58,19 @@ function ItemsView({ title, subtitle, items, fresh = true, empty }: ItemsViewPro
   const shown = useMemo(() => items && ofKind(items, filter), [items, filter]);
   const sections = useMemo(() => (shown ? sectionsFrom(shown, order) : []), [shown, order]);
   const ordered = useMemo(() => sections.flatMap((section) => displayOrder(section.items!, order)), [sections, order]);
-  const itemHref = useCallback((item: { id: string }) => `?item=${item.id}`, []);
+  const itemHref = useCallback(
+    (item: { id: string }) => {
+      const sec = jumpTo?.get(item.id);
+      return sec === undefined ? `?item=${item.id}` : `?item=${item.id}&t=${Math.floor(sec)}`;
+    },
+    [jumpTo],
+  );
 
   return (
     <Page>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Link to="/" aria-label="Back to all photos and videos" className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
+          <Link to={back.to} aria-label={back.label} className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
             <BackIcon />
           </Link>
           <div className="min-w-0">
@@ -64,8 +78,14 @@ function ItemsView({ title, subtitle, items, fresh = true, empty }: ItemsViewPro
             {subtitle && <p className="text-sm text-stone-400">{subtitle}</p>}
           </div>
         </div>
-        {items !== null && items.length > 0 && <KindFilterControl value={filter} onChange={setFilter} />}
+        {items !== null && items.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <KindFilterControl value={filter} onChange={setFilter} />
+            <SelectButton onClick={selection.start} />
+          </div>
+        )}
       </div>
+      {extra}
 
       {items === null ? (
         <Spinner />
@@ -74,8 +94,18 @@ function ItemsView({ title, subtitle, items, fresh = true, empty }: ItemsViewPro
       ) : filter !== 'all' && sections.length === 0 ? (
         <p className="py-20 text-center text-stone-400">{NONE_OF_KIND[filter]}</p>
       ) : (
-        <Grid sections={sections} order={order} libraryId={libraryId} mediaToken={mediaToken} favorites={favorites} itemHref={itemHref} />
+        <Grid
+          sections={sections}
+          order={order}
+          libraryId={libraryId}
+          mediaToken={mediaToken}
+          favorites={favorites}
+          itemHref={itemHref}
+          selection={selection.active ? selection : null}
+          jumpTo={jumpTo}
+        />
       )}
+      <SelectionBar selection={selection} />
 
       {viewer.itemId && (
         <Viewer

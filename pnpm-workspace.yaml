@@ -13,3 +13,5 @@ allowBuilds:
   # Downloads an ffmpeg for the cloud processor. On a Mac the system's ffmpeg is used instead.
   ffmpeg-ffprobe-static: false
   protobufjs: false
+  # Only fetches CUDA libraries for Linux. The CPU builds the vision package uses ship in the package.
+  onnxruntime-node: false

@@ -1,6 +1,7 @@
 import Hls from 'hls.js';
 import {
   MediaAirplayButton,
+  MediaCaptionsButton,
   MediaControlBar,
   MediaController,
   MediaFullscreenButton,
@@ -15,7 +16,7 @@ import {
   MediaTimeRange,
   MediaVolumeRange,
 } from 'media-chrome/react';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { PROGRESS_SAVE_INTERVAL_SEC, formatDuration } from '@replay/shared';
 import { saveProgress } from '../data/actions.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
@@ -50,13 +51,23 @@ export interface PlayableVideo {
   height: number;
 }
 
+/** For the page around the player: to jump to a moment, or ask where it is. */
+export interface PlayerHandle {
+  seek(sec: number): void;
+  /** Seconds in, on this device or the TV. */
+  time(): number;
+}
+
 interface PlayerProps {
   video: PlayableVideo;
   /** Where to start, in seconds. Read once, when the player first appears. */
   startAt: number;
+  /** A WebVTT file of what is said, for captions. */
+  captions?: { url: string; language: string | null } | null;
+  ref?: Ref<PlayerHandle>;
 }
 
-export function Player({ video, startAt }: PlayerProps) {
+export function Player({ video, startAt, captions, ref }: PlayerProps) {
   const { user, libraryId } = useLibrary();
   const videoRef = useRef<HTMLVideoElement>(null);
   /** The latest known position, from the local player or from the TV. */
@@ -178,6 +189,25 @@ export function Player({ video, startAt }: PlayerProps) {
     }
   }, [casting, remote.loaded, remote.currentTime, remote.duration, video.durationSec]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      seek(sec) {
+        position.current = { ...position.current, time: sec };
+        if (casting) {
+          remote.seek(sec);
+          return;
+        }
+        const element = videoRef.current;
+        if (!element) return;
+        element.currentTime = sec;
+        void element.play().catch(() => {});
+      },
+      time: () => position.current.time,
+    }),
+    [casting, remote],
+  );
+
   const onTimeUpdate = () => {
     const element = videoRef.current;
     // An unloaded element reports zero, which must not overwrite the real position.
@@ -213,7 +243,9 @@ export function Player({ video, startAt }: PlayerProps) {
           onTimeUpdate={onTimeUpdate}
           onPause={save}
           onEnded={save}
-        />
+        >
+          {captions && <track kind="captions" src={captions.url} srcLang={captions.language ?? 'en'} label="Captions" />}
+        </video>
         <MediaLoadingIndicator slot="centered-chrome" />
         <MediaControlBar>
           <MediaPlayButton />
@@ -224,6 +256,7 @@ export function Player({ video, startAt }: PlayerProps) {
           <MediaMuteButton />
           <MediaVolumeRange />
           <MediaPlaybackRateButton />
+          {captions && <MediaCaptionsButton />}
           {castStatus.available && (
             <button
               type="button"

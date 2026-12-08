@@ -42,6 +42,12 @@ final class LibraryModel {
     private(set) var progressLoaded = false
     /// Names of the library's members, for "added by".
     private(set) var memberNames: [String: String] = [:]
+    /// Everyone the faces belong to, by person ID.
+    private(set) var people: [String: PersonSummary] = [:]
+    /// False until the list of people has arrived.
+    private(set) var peopleLoaded = false
+    /// Most used first.
+    private(set) var tags: [TagEntry] = []
     private(set) var errorMessage: String?
 
     let user: User
@@ -68,7 +74,7 @@ final class LibraryModel {
     var key: String { "\(user.uid):\(libraryID):\(role.rawValue)" }
     var isAdmin: Bool { role.canAdminister }
 
-    private var libraryDocument: DocumentReference {
+    var libraryDocument: DocumentReference {
         Firestore.firestore().collection("libraries").document(libraryID)
     }
 
@@ -159,6 +165,27 @@ final class LibraryModel {
                     self.memberNames = Dictionary(
                         uniqueKeysWithValues: snapshot.documents.map { ($0.documentID, Self.memberName(from: $0.data())) }
                     )
+                }
+            }
+        )
+
+        listeners.append(
+            libraryDocument.collection("summary").document("people").addSnapshotListener { [weak self] snapshot, _ in
+                Task { @MainActor in
+                    guard let self, let snapshot else { return }
+                    let people = People.read(snapshot.data())
+                    if people != self.people { self.people = people }
+                    self.peopleLoaded = true
+                }
+            }
+        )
+
+        listeners.append(
+            libraryDocument.collection("summary").document("tags").addSnapshotListener { [weak self] snapshot, _ in
+                Task { @MainActor in
+                    guard let self, let snapshot else { return }
+                    let tags = Tags.read(snapshot.data())
+                    if tags != self.tags { self.tags = tags }
                 }
             }
         )

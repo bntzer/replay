@@ -3,9 +3,11 @@ import { parseArgs } from 'node:util';
 import {
   ITEM_ID_PATTERN,
   LIBRARY_ID_PATTERN,
+  PIXEL_STEPS,
   formatBytes,
   parseDateInput,
   paths,
+  type AnalysisStep,
   type Role,
   type UploadDoc,
 } from '@replay/shared';
@@ -20,6 +22,7 @@ import {
 } from '@replay/pipeline';
 import { loadEnvFile, r2Config } from './config.ts';
 import { findAccount, openFirebase } from './firebase.ts';
+import { defaultJobs, openAnalyzer, pushModels, runAnalyze, runCluster, runReview } from './analyze.ts';
 import { runImport, type Reporter } from './import.ts';
 
 const USAGE = `Replay
@@ -32,6 +35,27 @@ Usage:
   pnpm replay remove <itemId> --library <id>
   pnpm replay process-uploads --library <id>
   pnpm replay rebuild-summary --library <id>
+  pnpm replay analyze --library <id> [options]
+  pnpm replay faces cluster --library <id>
+  pnpm replay review --library <id>
+  pnpm replay models push
+
+Analyze options (finds faces and tags; each item remembers what it has had,
+so running again only does what is new, or what a changed model needs):
+  --dry-run              Say how much there is to do, then stop.
+  --step <a,b>           Only these: faces, clip, quality, moments, poster, transcript, caption.
+  --only <kind>          photos or videos.
+  --retry-failed         Try again the steps that failed last time.
+  --force                Run the steps again even where they are done.
+  --derive               Work out tags and flags again from what is stored. Reads no media.
+  --limit <n>            Stop after this many items.
+  --jobs <n>             Photos analysed at once.
+  --no-cluster           Leave grouping faces into people, and finding duplicates and wrong dates,
+                         for "pnpm replay faces cluster" and "pnpm replay review".
+
+Captions come from Gemini on Vertex AI, only for a library whose owner turned them
+on, and the dry run gives their cost first. The service account needs the Vertex AI
+User role. REPLAY_VERTEX_LOCATION and REPLAY_CAPTION_MODEL choose the region and model.
 
 Import options:
   --dry-run              Report what would be imported (counts, duplicates, undated files), then stop.
@@ -46,6 +70,7 @@ Import options:
   --only <kind>          photos or videos.
   --limit <n>            Stop after this many files.
   --jobs <n>             Photos processed at once (default 4).
+  --no-analyze           Leave finding faces and tags for "pnpm replay analyze".
   --out <folder>         Write into a folder instead of uploading. Nothing is recorded,
                          unless FIRESTORE_EMULATOR_HOST points at the local emulator.
 
@@ -159,6 +184,7 @@ async function importCommand(args: string[]): Promise<number> {
       limit: { type: 'string' },
       jobs: { type: 'string', default: '4' },
       out: { type: 'string' },
+      'no-analyze': { type: 'boolean', default: false },
     },
   });
 
@@ -184,12 +210,15 @@ async function importCommand(args: string[]): Promise<number> {
   const libraryId = values.library === undefined && dryRun ? null : libraryOption(values.library);
   const catalog = libraryId && records ? (await requireLibrary(libraryId)).catalog : null;
   const store = dryRun ? null : values.out ? new LocalStore(fromInvocationDir(values.out)) : realStore();
+  const reporter = createReporter();
+  const analyzer = catalog && store && !values['no-analyze'] ? openAnalyzer(catalog.db, store, reporter) : null;
 
   return runImport({
     inputs: positionals.map(fromInvocationDir),
     libraryId,
     store,
     catalog,
+    analyzer,
     explicitDate,
     explicitEvent: values.event?.trim() || null,
     useMetadataDate: !values['no-metadata-date'],
@@ -201,8 +230,75 @@ async function importCommand(args: string[]): Promise<number> {
     jobs,
     only: (values.only as 'photos' | 'videos' | undefined) ?? null,
     limit,
+    reporter,
+  });
+}
+
+async function analyzeCommand(args: string[]): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: {
+      library: { type: 'string' },
+      step: { type: 'string' },
+      only: { type: 'string' },
+      'retry-failed': { type: 'boolean', default: false },
+      force: { type: 'boolean', default: false },
+      derive: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
+      'no-cluster': { type: 'boolean', default: false },
+      limit: { type: 'string' },
+      jobs: { type: 'string' },
+      out: { type: 'string' },
+    },
+  });
+  const libraryId = libraryOption(values.library);
+  const steps = values.step?.split(',').map((s) => s.trim()).filter(Boolean) ?? null;
+  const unknown = steps?.filter((step) => !(PIXEL_STEPS as readonly string[]).includes(step)) ?? [];
+  if (unknown.length > 0) throw new UsageError(`Unknown step ${unknown.join(', ')}. The steps are ${PIXEL_STEPS.join(', ')}.`);
+  if (values.only !== undefined && values.only !== 'photos' && values.only !== 'videos') throw new UsageError('--only must be photos or videos.');
+  const limit = values.limit === undefined ? null : Number(values.limit);
+  if (limit !== null && (!Number.isInteger(limit) || limit < 1)) throw new UsageError('--limit must be a whole number.');
+  const jobs = values.jobs === undefined ? defaultJobs() : Number(values.jobs);
+  if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw new UsageError('--jobs must be between 1 and 16.');
+
+  const { db } = await requireLibrary(libraryId);
+  // The emulators' media lives in a folder; --out says which.
+  const store = values.out ? new LocalStore(fromInvocationDir(values.out)) : realStore();
+  return runAnalyze({
+    db,
+    store,
+    libraryId,
+    only: steps as AnalysisStep[] | null,
+    kind: values.only === 'photos' ? 'photo' : values.only === 'videos' ? 'video' : null,
+    retryFailed: values['retry-failed'],
+    force: values.force,
+    derive: values.derive,
+    dryRun: values['dry-run'],
+    cluster: !values['no-cluster'],
+    limit,
+    jobs,
     reporter: createReporter(),
   });
+}
+
+async function facesCommand(args: string[]): Promise<number> {
+  if (args[0] !== 'cluster') throw new UsageError('Usage: pnpm replay faces cluster --library <id>');
+  const { values } = parseArgs({ args: args.slice(1), options: { library: { type: 'string' } } });
+  const libraryId = libraryOption(values.library);
+  const { db } = await requireLibrary(libraryId);
+  return runCluster(db, libraryId, createReporter());
+}
+
+async function reviewCommand(args: string[]): Promise<number> {
+  const { values } = parseArgs({ args, options: { library: { type: 'string' } } });
+  const libraryId = libraryOption(values.library);
+  const { db } = await requireLibrary(libraryId);
+  return runReview(db, libraryId, createReporter());
+}
+
+async function modelsCommand(args: string[]): Promise<number> {
+  if (args[0] !== 'push' || args.length !== 1) throw new UsageError('Usage: pnpm replay models push');
+  return pushModels(realStore(), createReporter());
 }
 
 /**
@@ -253,10 +349,11 @@ async function processUploadsCommand(args: string[]): Promise<number> {
     return 0;
   }
   let failed = 0;
+  const analyzer = openAnalyzer(db, store, reporter);
   for (const doc of snapshot.docs) {
     const upload = doc.data() as UploadDoc;
     const outcome = await processUpload(
-      { catalog, store, log: reporter.log, status: (text) => reporter.status(`${upload.fileName}: ${text}`) },
+      { catalog, store, analyzer, log: reporter.log, status: (text) => reporter.status(`${upload.fileName}: ${text}`) },
       libraryId,
       doc.id,
     );
@@ -299,6 +396,14 @@ async function main(): Promise<number> {
       return processUploadsCommand(rest);
     case 'rebuild-summary':
       return rebuildSummaryCommand(rest);
+    case 'analyze':
+      return analyzeCommand(rest);
+    case 'faces':
+      return facesCommand(rest);
+    case 'review':
+      return reviewCommand(rest);
+    case 'models':
+      return modelsCommand(rest);
     case undefined:
     case 'help':
     case '--help':

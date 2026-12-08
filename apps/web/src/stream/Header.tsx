@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { AddButton } from '../upload/AddButton.tsx';
-import { HeartIcon, SearchIcon, SettingsIcon, Wordmark } from '../ui.tsx';
+import { HeartIcon, PeopleIcon, SearchIcon, SettingsIcon, Wordmark } from '../ui.tsx';
 
 const ICON_LINK =
   'flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 transition hover:bg-stone-800 hover:text-stone-100 ' +
@@ -50,18 +50,21 @@ export function Header() {
       </Link>
 
       <label className="relative ml-1 min-w-0 flex-1 sm:ml-4 sm:max-w-md">
-        <span className="sr-only">Search events and dates</span>
+        <span className="sr-only">Search</span>
         <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-500" />
         <input
           type="search"
           value={text}
           onChange={(event) => search(event.target.value)}
-          placeholder="Search events and dates"
+          placeholder="Search people, places, things, dates"
           className="w-full rounded-lg border border-transparent bg-stone-900 py-2 pr-3 pl-9 text-sm text-stone-100 placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
         />
       </label>
 
       <div className="ml-auto flex items-center gap-1">
+        <NavLink to="/people" className={ICON_LINK} aria-label="People" title="People">
+          <PeopleIcon />
+        </NavLink>
         <NavLink to="/favorites" className={ICON_LINK} aria-label="Your favourites" title="Your favourites">
           <HeartIcon />
         </NavLink>
@@ -100,9 +103,14 @@ export function Header() {
                   </button>
                 ))}
               {isAdmin && (
-                <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-stone-800">
-                  Manage the library
-                </Link>
+                <>
+                  <Link to="/cleanup" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-stone-800">
+                    Tidy up
+                  </Link>
+                  <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-stone-800">
+                    Manage the library
+                  </Link>
+                </>
               )}
               <button type="button" role="menuitem" onClick={signOut} className="block w-full px-4 py-2.5 text-left hover:bg-stone-800">
                 Sign out

@@ -21,7 +21,8 @@ export const db = initializeFirestore(app, {
 export const functions = getFunctions(app, 'us-central1');
 
 if (config.useEmulators) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  connectFunctionsEmulator(functions, '127.0.0.1', 5001);
+  const { auth: authPort, firestore: firestorePort, functions: functionsPort } = config.emulatorPorts;
+  connectAuthEmulator(auth, `http://127.0.0.1:${authPort}`, { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', firestorePort);
+  connectFunctionsEmulator(functions, '127.0.0.1', functionsPort);
 }

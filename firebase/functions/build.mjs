@@ -17,6 +17,7 @@ await build({
   alias: {
     '@replay/shared': '../../packages/shared/src/index.ts',
     '@replay/pipeline': '../../packages/pipeline/src/index.ts',
+    '@replay/vision': '../../packages/vision/src/index.ts',
   },
   sourcemap: true,
   logLevel: 'info',

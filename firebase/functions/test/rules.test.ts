@@ -78,8 +78,8 @@ beforeAll(async () => {
     projectId: 'demo-replay',
     firestore: {
       rules: readFileSync(path.resolve(import.meta.dirname, '../../firestore.rules'), 'utf8'),
-      host: '127.0.0.1',
-      port: 8080,
+      host: process.env.FIRESTORE_EMULATOR_HOST!.split(':')[0],
+      port: Number(process.env.FIRESTORE_EMULATOR_HOST!.split(':')[1]),
     },
   });
 });

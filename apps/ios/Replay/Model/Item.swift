@@ -35,6 +35,10 @@ struct Item: Identifiable, Equatable, StreamGroupable {
     let original: Original
     /// Nil for the archive import.
     let uploadedBy: String?
+    /// Everyone whose face is in it, by person ID.
+    let people: [String]
+    /// What is in it, as shown: found automatically or added by someone.
+    let tags: [String]
 
     init(
         id: String,
@@ -49,7 +53,9 @@ struct Item: Identifiable, Equatable, StreamGroupable {
         durationSec: Double? = nil,
         live: Live? = nil,
         original: Original = Original(key: "", bytes: 0, fileName: "", contentType: "application/octet-stream"),
-        uploadedBy: String? = nil
+        uploadedBy: String? = nil,
+        people: [String] = [],
+        tags: [String] = []
     ) {
         self.id = id
         self.kind = kind
@@ -64,6 +70,8 @@ struct Item: Identifiable, Equatable, StreamGroupable {
         self.live = live
         self.original = original
         self.uploadedBy = uploadedBy
+        self.people = people
+        self.tags = tags
     }
 
     /// Reads a Firestore document. Nil when it is not an item this app can show.
@@ -102,7 +110,9 @@ struct Item: Identifiable, Equatable, StreamGroupable {
             durationSec: (data["durationSec"] as? NSNumber)?.doubleValue,
             live: live,
             original: original,
-            uploadedBy: data["uploadedBy"] as? String
+            uploadedBy: data["uploadedBy"] as? String,
+            people: data["people"] as? [String] ?? [],
+            tags: data["tags"] as? [String] ?? []
         )
     }
 

@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { liveKey, masterKey, mediaUrl, screenKey, thumbKey, type MediaSession } from '@replay/shared';
+import { faceKey, liveKey, masterKey, mediaUrl, screenKey, thumbKey, type MediaSession } from '@replay/shared';
 import { config } from '../config.ts';
 
 const STORAGE_KEY = 'replay.mediaSessions';
@@ -85,6 +85,7 @@ const url = (token: string, key: string) => mediaUrl(config.mediaBaseUrl, token,
 export const thumbUrl = (token: string, libraryId: string, itemId: string) => url(token, thumbKey(libraryId, itemId));
 export const screenUrl = (token: string, libraryId: string, itemId: string) => url(token, screenKey(libraryId, itemId));
 export const masterUrl = (token: string, libraryId: string, itemId: string) => url(token, masterKey(libraryId, itemId));
+export const faceUrl = (token: string, libraryId: string, faceId: string) => url(token, faceKey(libraryId, faceId));
 export const liveUrl = (token: string, libraryId: string, itemId: string) => url(token, liveKey(libraryId, itemId));
 /** `key` is the one stored on the item, which only ever points into its own library. */
 export const originalUrl = (token: string, key: string) => url(token, key);

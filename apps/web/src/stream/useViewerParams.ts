@@ -8,8 +8,8 @@ export const LAST = '@last';
 
 /**
  * The viewer is opened by the address: `?item=<id>`, with `b=<bucket>` on the
- * stream to say which page the item is on. So it can be linked to, and the
- * back button closes it.
+ * stream to say which page the item is on, and `t=<seconds>` to start a video
+ * part way. So it can be linked to, and the back button closes it.
  */
 export function useViewerParams() {
   const [params, setParams] = useSearchParams();
@@ -26,6 +26,7 @@ export function useViewerParams() {
         (current) => {
           const next = new URLSearchParams(current);
           next.set('item', nextItem);
+          next.delete('t');
           if (nextBucket) next.set('b', nextBucket);
           return next;
         },
@@ -46,6 +47,7 @@ export function useViewerParams() {
         const next = new URLSearchParams(current);
         next.delete('item');
         next.delete('b');
+        next.delete('t');
         return next;
       },
       { replace: true },

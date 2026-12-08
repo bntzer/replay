@@ -12,6 +12,8 @@ struct ViewerPager<Content: View>: UIViewControllerRepresentable {
     @ViewBuilder let content: (Item) -> Content
     /// Called when a swipe settles on another page.
     let onShow: (ViewerPage) -> Void
+    /// Swiping to another page is off, as while a box is being drawn on this one.
+    var locked = false
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -22,7 +24,7 @@ struct ViewerPager<Content: View>: UIViewControllerRepresentable {
             options: [.interPageSpacing: 20]
         )
         controller.view.backgroundColor = .black
-        controller.dataSource = context.coordinator
+        controller.dataSource = locked ? nil : context.coordinator
         controller.delegate = context.coordinator
         context.coordinator.sync(controller)
         return controller
@@ -30,6 +32,8 @@ struct ViewerPager<Content: View>: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: UIPageViewController, context: Context) {
         context.coordinator.parent = self
+        let source: UIPageViewControllerDataSource? = locked ? nil : context.coordinator
+        if (controller.dataSource == nil) != (source == nil) { controller.dataSource = source }
         context.coordinator.sync(controller)
     }
 

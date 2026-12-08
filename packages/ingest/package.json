@@ -10,6 +10,7 @@
   "dependencies": {
     "@replay/pipeline": "workspace:*",
     "@replay/shared": "workspace:*",
+    "@replay/vision": "workspace:*",
     "firebase-admin": "^14.5.1"
   },
   "devDependencies": {

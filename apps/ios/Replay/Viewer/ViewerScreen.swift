@@ -5,8 +5,8 @@ import SwiftUI
 struct ViewerScreen: View {
     let source: ViewerSource
     @Bindable var state: ViewerState
-    /// Called with an event's name when it is tapped, after the viewer has closed.
-    let onEvent: (String) -> Void
+    /// Called with an event or a person when one is tapped, after the viewer has closed.
+    let onRoute: (Route) -> Void
 
     @Environment(LibraryModel.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -19,6 +19,7 @@ struct ViewerScreen: View {
     @State private var confirmingDelete = false
     @State private var errorMessage: String?
     @State private var download = OriginalDownload()
+    @State private var done: EditDone?
 
     var body: some View {
         let items = source.items(state.section)
@@ -35,7 +36,8 @@ struct ViewerScreen: View {
                     current: ViewerPage(section: state.section, item: item),
                     neighbor: { page, direction in source.neighbor(of: page, direction: direction) },
                     content: { page(for: $0) },
-                    onShow: { state.show($0) }
+                    onShow: { state.show($0) },
+                    locked: state.drawing
                 )
                 .ignoresSafeArea()
                 bars(item)
@@ -80,6 +82,32 @@ struct ViewerScreen: View {
         .sheet(item: $download.ready) { file in
             ActivityView(urls: [file.url]) { download.finish() }
         }
+        .sheet(item: $state.faceSheet) { face in
+            FaceSheet(face: face, onDone: { done = $0 }, onPerson: { go(.person($0)) })
+                .environment(library)
+        }
+        .sheet(item: $state.mark) { request in
+            MarkSheet(item: request.item, box: request.box, sec: request.sec) { result in
+                done = result
+                state.drawing = false
+            }
+            .environment(library)
+        }
+        // The faces of whatever is showing, for the boxes on a photo and who is in a video.
+        .task(id: state.itemID) {
+            let itemID = state.itemID
+            let listener = library.listen(toFacesIn: itemID) { faces in
+                if state.itemID == itemID { state.faces = faces }
+            }
+            defer { listener.remove() }
+            while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+        }
+    }
+
+    /// Closes the viewer and goes somewhere else.
+    private func go(_ route: Route) {
+        dismiss()
+        onRoute(route)
     }
 
     private func remember(_ found: Item?) {
@@ -142,8 +170,7 @@ struct ViewerScreen: View {
                     .minimumScaleFactor(0.8)
                 if let event = item.event {
                     Button {
-                        dismiss()
-                        onEvent(event)
+                        go(.event(event))
                     } label: {
                         Text(event).font(.caption).lineLimit(1)
                     }
@@ -153,6 +180,17 @@ struct ViewerScreen: View {
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            if item.kind == .photo, !state.faces.isEmpty || state.facesShown {
+                Button {
+                    state.facesShown.toggle()
+                    state.drawing = false
+                } label: {
+                    Image(systemName: state.facesShown ? "person.crop.square.fill" : "person.crop.square").frame(width: 44, height: 44)
+                }
+                .foregroundStyle(state.facesShown ? Theme.accent : .white)
+                .accessibilityLabel(state.facesShown ? "Hide who is who" : "Show who is who")
+            }
 
             Button {
                 toggleFavorite(item, to: !favorite)
@@ -170,19 +208,33 @@ struct ViewerScreen: View {
             .accessibilityLabel("Share or save the original")
             .accessibilityValue(Dates.formatBytes(item.original.bytes))
 
-            if library.isAdmin || library.canDelete(item) {
-                Menu {
+            Menu {
+                if item.kind == .photo {
+                    Button("Mark someone who was missed", systemImage: "person.crop.rectangle.badge.plus") {
+                        state.facesShown = true
+                        state.drawing = true
+                        state.barsHidden = false
+                    }
+                } else {
+                    Button("Mark who is here", systemImage: "person.crop.rectangle.badge.plus") {
+                        let player = library.playback.player(for: item.id)
+                        player?.player.pause()
+                        state.mark = MarkRequest(item: item, sec: player?.currentTime ?? state.startAt.flatMap { $0.itemID == item.id ? $0.sec : nil } ?? 0)
+                    }
+                }
+                if library.isAdmin || library.canDelete(item) {
+                    Divider()
                     if library.isAdmin {
                         Button("Edit the caption, event and date", systemImage: "pencil") { editing = true }
                     }
                     if library.canDelete(item) {
                         Button("Delete", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("More")
+            } label: {
+                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
             }
+            .accessibilityLabel("More")
         }
         .foregroundStyle(.white)
         .frame(height: ViewerMetrics.topBarHeight)
@@ -197,6 +249,17 @@ struct ViewerScreen: View {
 
     private func footer(_ item: Item) -> some View {
         VStack(spacing: 6) {
+            if let done { UndoNote(done: done) { self.done = nil }.padding(.horizontal, -16) }
+            if state.drawing {
+                HStack(spacing: 12) {
+                    Text("Drag a box round the face someone missed, or round their head if their face cannot be seen.")
+                        .font(.footnote)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button("Stop") { state.drawing = false }.fontWeight(.medium)
+                }
+                .padding(12)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            }
             if let errorMessage { ErrorNote(message: errorMessage) }
             if let fraction = download.fraction {
                 HStack(spacing: 12) {
@@ -209,6 +272,12 @@ struct ViewerScreen: View {
                 }
                 .padding(10)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            }
+            if item.kind == .video {
+                Appearances(item: item, faces: state.faces, onSeek: { seek(item, to: $0) }, onFace: { state.faceSheet = $0 }, onPerson: { go(.person($0)) })
+            } else {
+                // From the faces once they are in, which are kept up to date where the item may not be.
+                PeopleChips(personIDs: state.faces.isEmpty ? item.people : Set(state.faces.compactMap(\.personID)).sorted()) { go(.person($0)) }
             }
             if !item.caption.isEmpty {
                 Text(item.caption)
@@ -237,6 +306,17 @@ struct ViewerScreen: View {
     }
 
     // MARK: Actions
+
+    /// Goes to a moment in a video, starting it if it has not been.
+    private func seek(_ item: Item, to sec: Double) {
+        if let player = library.playback.player(for: item.id) {
+            player.seek(to: sec)
+            return
+        }
+        state.startAt = (item.id, sec)
+        library.playback.start(item: item, startAt: sec, library: library)
+        state.playingID = item.id
+    }
 
     private func toggleFavorite(_ item: Item, to favorite: Bool) {
         Task {

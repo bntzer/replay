@@ -14,6 +14,7 @@ import {
   type UploadLive,
   type UploadStatus,
 } from '@replay/shared';
+import { analyzeNewItem, type Analyzer } from './analysis.ts';
 import type { Catalog } from './catalog.ts';
 import { dateFromText } from './folders.ts';
 import { RefusedError, hashStream, processItem } from './process.ts';
@@ -29,6 +30,8 @@ export interface UploadProcessor {
   store: MediaStore;
   /** Longer videos are refused. Set where a run has a time limit. */
   maxVideoSec?: number;
+  /** Finds faces and tags in what was added. Without one, `replay analyze` does it later. */
+  analyzer?: Analyzer;
   tmpDir?: string;
   log?: (line: string) => void;
   status?: (text: string) => void;
@@ -163,6 +166,10 @@ export async function processUpload(processor: UploadProcessor, libraryId: strin
     await finish({ status: 'ready', itemId: result.itemId });
     await store.delete(staged);
     processor.log?.(`${upload.fileName}: added as ${result.itemId} (${result.summary})`);
+    if (processor.analyzer) {
+      processor.status?.('looking for faces and tags');
+      await analyzeNewItem(processor.analyzer, libraryId, result.itemId, processor.log);
+    }
     return 'ready';
   } catch (error) {
     // What was uploaded is kept, so trying again does not mean sending it again.
