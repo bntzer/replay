@@ -7,6 +7,7 @@ import {
   indexTranscripts,
   mapConcurrent,
   reclusterLibrary,
+  rejudgeFaces,
   reviewLibrary,
   storeModelFetcher,
   type MediaStore,
@@ -88,6 +89,14 @@ export async function runAnalyze(options: AnalyzeCommandOptions): Promise<number
     reporter.clear();
     const indexed = await indexTranscripts(db, libraryId);
     if (indexed > 0) log(`Made ${count(indexed)} transcripts searchable.`);
+    reporter.status('Deciding which faces are good enough to group');
+    const rejudged = await rejudgeFaces(db, libraryId);
+    reporter.clear();
+    if (rejudged > 0) {
+      log(`${count(rejudged)} faces were judged differently for grouping.`);
+      if (options.cluster) await runCluster(db, libraryId, reporter);
+      else log('Run "pnpm replay faces cluster" to group them into people again.');
+    }
     log('Done.');
     return 0;
   }

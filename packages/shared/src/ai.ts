@@ -137,7 +137,7 @@ export interface FaceDoc<TS = unknown, TV = unknown> {
   rejected: string[];
   /** For the vector search's pre-filter: true once the face belongs to someone. */
   assigned: boolean;
-  /** True when good enough to found or grow a person: big, sharp, confidently a face. */
+  /** True when good enough to found or grow a person: big, sharp, confidently a face, and looking towards the camera. */
   clusterable: boolean;
   source: 'detected' | 'drawn';
   /** Said not to be a face at all. Kept, so finding faces again does not bring it back. */

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import type { Face } from '../data/faces.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
-import { faceUrl } from '../data/media.ts';
-import { PeopleIcon } from '../ui.tsx';
+import { faceUrl, screenUrl } from '../data/media.ts';
+import { Button, PeopleIcon } from '../ui.tsx';
 
 /** A face's own small picture. Something neutral while there is none to show. */
 export function FaceImage({ faceId, className = '', alt = '' }: { faceId: string | null; className?: string; alt?: string }) {
@@ -24,5 +25,74 @@ export function FaceImage({ faceId, className = '', alt = '' }: { faceId: string
       onError={() => setFailed(faceId)}
       className={`bg-stone-800 object-cover ${className}`}
     />
+  );
+}
+
+type PlacedFace = Pick<Face, 'id' | 'itemId' | 'box' | 'frameSec'>;
+type Size = { width: number; height: number };
+
+/** How much wider than the face the window into its photo is: the whole head, and a little of who and where. */
+const ROOM = 2.8;
+
+/** The square of the photo, as CSS on the photo, that puts the face in the middle with room around it. */
+function windowOnto(box: PlacedFace['box'], { width, height }: Size): CSSProperties {
+  const side = Math.min(width, height, Math.max(box[2] * width, box[3] * height) * ROOM);
+  const left = Math.min(Math.max(0, (box[0] + box[2] / 2) * width - side / 2), width - side);
+  const top = Math.min(Math.max(0, (box[1] + box[3] / 2) * height - side / 2), height - side);
+  return { width: `${(width / side) * 100}%`, left: `${(-left / side) * 100}%`, top: `${(-top / side) * 100}%` };
+}
+
+/**
+ * A face seen in its photo, with more room around it than its own picture
+ * has. A face from a video keeps its own picture: the video's poster is
+ * another moment.
+ */
+export function FaceInPhoto({ face, className = '' }: { face: PlacedFace; className?: string }) {
+  const { libraryId, mediaToken } = useLibrary();
+  const [size, setSize] = useState<Size | null>(null);
+  const [failed, setFailed] = useState(false);
+  if (face.frameSec !== null || failed || !mediaToken) return <FaceImage faceId={face.id} className={className} />;
+  return (
+    <div className={`relative overflow-hidden bg-stone-800 ${className}`}>
+      <img
+        src={screenUrl(mediaToken, libraryId, face.itemId)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        onLoad={(event) => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+        onError={() => setFailed(true)}
+        className="absolute max-w-none"
+        style={size ? windowOnto(face.box, size) : { visibility: 'hidden' }}
+      />
+    </div>
+  );
+}
+
+/** The whole photo a face is in, with the face outlined. */
+export function FacePhoto({ face, label, onClose }: { face: PlacedFace; label: string; onClose: () => void }) {
+  const { libraryId, mediaToken } = useLibrary();
+  const [x, y, w, h] = face.box;
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 p-4">
+      {mediaToken && (
+        <div className="relative max-h-[80vh] max-w-full" onClick={(event) => event.stopPropagation()}>
+          <img src={screenUrl(mediaToken, libraryId, face.itemId)} alt={label} className="block max-h-[80vh] max-w-full rounded-lg object-contain" />
+          {face.frameSec === null && (
+            <span
+              aria-hidden
+              className="absolute rounded-md border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
+              style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
+            />
+          )}
+        </div>
+      )}
+      <Button onClick={onClose}>Close</Button>
+    </div>
   );
 }

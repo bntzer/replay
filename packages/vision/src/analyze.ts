@@ -23,6 +23,16 @@ export const FACE_QUALITY = {
   minClusterScore: 0.75,
   minClusterSize: 40,
   minClusterSharpness: 40,
+  /**
+   * Looking towards the camera, from where the nose sits between the eyes
+   * (0 is straight on, 0.5 under one eye) and how far apart the eyes are
+   * across the face. Profiles, the backs of heads, and blankets and costumes
+   * the detector took for faces fell outside these; a face looking down
+   * sometimes does too. Turned-away faces look like one another more than
+   * like whoever they are, and grouped into strangers.
+   */
+  maxTurn: 0.35,
+  minEyeSpan: 0.33,
 } as const;
 
 /** Frames of one face in a video belong to one track when this close: the burst gate from Chatbooks. */
@@ -45,10 +55,32 @@ export interface FoundFace {
 
 const round = (v: number, places = 4) => Math.round(v * 10 ** places) / 10 ** places;
 
-export const isClusterable = (face: Pick<FoundFace, 'score' | 'size' | 'sharpness'>) =>
+/**
+ * How a face is turned, from its eyes and nose measured across its own box,
+ * so the shape of the picture and which way up the head is do not matter.
+ */
+export function facePose(face: Pick<FoundFace, 'box' | 'landmarks'>): { turn: number; eyeSpan: number } {
+  const [bx, by, bw, bh] = face.box;
+  const l = face.landmarks;
+  const at = (i: number) => [(l[2 * i]! - bx) / bw, (l[2 * i + 1]! - by) / bh] as const;
+  const [eyeA, eyeB, nose] = [at(0), at(1), at(2)];
+  const across = [eyeB[0] - eyeA[0], eyeB[1] - eyeA[1]] as const;
+  const eyeSpan = Math.hypot(across[0], across[1]);
+  if (!(eyeSpan > 0)) return { turn: Infinity, eyeSpan: 0 };
+  const offset = [nose[0] - (eyeA[0] + eyeB[0]) / 2, nose[1] - (eyeA[1] + eyeB[1]) / 2] as const;
+  return { turn: Math.abs(offset[0] * across[0] + offset[1] * across[1]) / eyeSpan ** 2, eyeSpan };
+}
+
+export const facesCamera = (face: Pick<FoundFace, 'box' | 'landmarks'>) => {
+  const { turn, eyeSpan } = facePose(face);
+  return turn <= FACE_QUALITY.maxTurn && eyeSpan >= FACE_QUALITY.minEyeSpan;
+};
+
+export const isClusterable = (face: Pick<FoundFace, 'score' | 'size' | 'sharpness' | 'box' | 'landmarks'>) =>
   face.score >= FACE_QUALITY.minClusterScore &&
   face.size >= FACE_QUALITY.minClusterSize &&
-  face.sharpness >= FACE_QUALITY.minClusterSharpness;
+  face.sharpness >= FACE_QUALITY.minClusterSharpness &&
+  facesCamera(face);
 
 /** Every face in a picture. Sizes are in the picture's own pixels: a small scan holds no more of a face than that. */
 async function facesIn(vision: Vision, picture: Picture): Promise<FoundFace[]> {

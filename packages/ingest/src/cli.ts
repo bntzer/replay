@@ -47,7 +47,8 @@ so running again only does what is new, or what a changed model needs):
   --only <kind>          photos or videos.
   --retry-failed         Try again the steps that failed last time.
   --force                Run the steps again even where they are done.
-  --derive               Work out tags and flags again from what is stored. Reads no media.
+  --derive               Work out tags, flags and which faces can be grouped again, from what
+                         is stored. Reads no media.
   --limit <n>            Stop after this many items.
   --jobs <n>             Photos analysed at once.
   --no-cluster           Leave grouping faces into people, and finding duplicates and wrong dates,

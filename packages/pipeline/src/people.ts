@@ -21,6 +21,8 @@ import {
 import {
   CLUSTER_TUNING,
   clusterFaces,
+  facesCamera,
+  isClusterable,
   recognizeFace,
   type ClusterFace,
   type ClusterTuning,
@@ -366,6 +368,36 @@ export async function recognizeFaces(
 /** Asks the nightly run to group faces again. */
 export const markPeopleDirty = (db: Firestore, libraryId: string) =>
   db.doc(paths.peopleReview(libraryId)).set({ dirty: true }, { merge: true });
+
+/**
+ * Decides again which stored faces are good enough to group, for a change
+ * of the rules, reading no media. A video's face is judged by the frame it
+ * is shown from, and can only lose its place: the other frames are not kept.
+ * Returns how many changed; the next grouping takes them into account.
+ */
+export async function rejudgeFaces(db: Firestore, libraryId: string): Promise<number> {
+  const writes = new Writes(db);
+  let changed = 0;
+  let failure: unknown = null;
+  const fields = ['box', 'landmarks', 'score', 'size', 'sharpness', 'frameSec', 'clusterable'];
+  for await (const docs of pages(db.collection(paths.faces(libraryId)).select(...fields))) {
+    for (const doc of docs) {
+      const face = doc.data() as Pick<FaceDoc, 'box' | 'landmarks' | 'score' | 'size' | 'sharpness' | 'frameSec' | 'clusterable'>;
+      const clusterable = face.frameSec === null ? isClusterable(face) : face.clusterable && facesCamera(face);
+      if (clusterable === face.clusterable) continue;
+      changed++;
+      // A face can go with its item while this runs.
+      writes.writer.update(doc.ref, { clusterable }).catch((error: { code?: number }) => {
+        if (error.code === GrpcStatus.NOT_FOUND) changed--;
+        else failure ??= error;
+      });
+    }
+  }
+  await writes.close();
+  if (failure) throw failure;
+  if (changed > 0) await markPeopleDirty(db, libraryId);
+  return changed;
+}
 
 /** Libraries whose faces have changed since they were last grouped. */
 export async function dirtyLibraries(db: Firestore): Promise<string[]> {

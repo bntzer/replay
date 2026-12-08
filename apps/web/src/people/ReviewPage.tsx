@@ -5,8 +5,9 @@ import { confirmFaces, failureMessage, nameFaces, rejectFaces, splitPerson } fro
 import { useFacesToCheck } from '../data/faces.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { Page } from '../stream/StreamPage.tsx';
-import { BackIcon, Button, CloseIcon, ErrorNote, Spinner } from '../ui.tsx';
-import { FaceImage } from './FaceImage.tsx';
+import type { Face } from '../data/faces.ts';
+import { BackIcon, Button, CloseIcon, ErrorNote, SearchIcon, Spinner } from '../ui.tsx';
+import { FaceInPhoto, FacePhoto } from './FaceImage.tsx';
 import { NameField, type Who } from './NameField.tsx';
 import { UndoBar, type Done } from './UndoBar.tsx';
 
@@ -28,6 +29,8 @@ export function ReviewPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const closeDone = useCallback(() => setDone(null), []);
+  const [looking, setLooking] = useState<Face | null>(null);
+  const closeLook = useCallback(() => setLooking(null), []);
   const name = people[id]?.name || UNNAMED;
 
   const batch = useMemo(() => faces?.slice(0, BATCH) ?? [], [faces]);
@@ -104,11 +107,11 @@ export function ReviewPage() {
         </p>
       ) : (
         <>
-          <ul className="grid grid-cols-4 gap-2 pt-6 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12">
+          <ul className="grid grid-cols-3 gap-2 pt-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
             {batch.map((face) => {
               const rejected = not.has(face.id);
               return (
-                <li key={face.id}>
+                <li key={face.id} className="relative">
                   <button
                     type="button"
                     onClick={() => toggle(face.id)}
@@ -116,13 +119,22 @@ export function ReviewPage() {
                     aria-label={`${rejected ? 'Not' : 'Is'} ${name}${face.year ? `, ${face.year}` : ''}`}
                     className="relative block w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
                   >
-                    <FaceImage faceId={face.id} className={`aspect-square w-full transition ${rejected ? 'opacity-30 grayscale' : ''}`} />
+                    <FaceInPhoto face={face} className={`aspect-square w-full transition ${rejected ? 'opacity-30 grayscale' : ''}`} />
                     {rejected && (
                       <span className="absolute inset-0 flex items-center justify-center text-red-400">
                         <CloseIcon className="size-10" />
                       </span>
                     )}
                     {face.year && <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[11px] tabular-nums">{face.year}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLooking(face)}
+                    aria-label="See the whole photo"
+                    title="See the whole photo"
+                    className="absolute top-1 right-1 rounded-full bg-black/60 p-1.5 text-stone-200 hover:bg-black/80 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-400"
+                  >
+                    <SearchIcon className="size-4" />
                   </button>
                 </li>
               );
@@ -164,6 +176,7 @@ export function ReviewPage() {
         </>
       )}
       <UndoBar done={done} onClose={closeDone} />
+      {looking && <FacePhoto face={looking} label={`The photo this face is in${looking.year ? `, ${looking.year}` : ''}`} onClose={closeLook} />}
     </Page>
   );
 }
