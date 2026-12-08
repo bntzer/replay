@@ -26,6 +26,7 @@ import {
   type ClusterTuning,
   type DotProducts,
 } from '@replay/vision';
+import { Writes } from './bulk.ts';
 import { readItemFaces, setItemPeople, vectorOf } from './faces.ts';
 import { PeopleDelta } from './ledger.ts';
 
@@ -150,14 +151,12 @@ export async function reclusterLibrary(
   const failed = new Set<string>();
   // Writes that lose a race are noted in `failed` and dealt with below, not thrown.
   const ignore = () => {};
-  const writer = db.bulkWriter();
-  writer.onWriteError((error) => {
-    if (error.code === GrpcStatus.FAILED_PRECONDITION || error.code === GrpcStatus.NOT_FOUND) {
-      failed.add(error.documentRef.path);
-      return false;
-    }
-    return error.failedAttempts < 5;
+  const writes = new Writes(db, (error) => {
+    if (error.code !== GrpcStatus.FAILED_PRECONDITION && error.code !== GrpcStatus.NOT_FOUND) return false;
+    failed.add(error.documentRef.path);
+    return true;
   });
+  const { writer } = writes;
 
   const created = new Set(result.created);
   for (const id of created) {
@@ -176,7 +175,7 @@ export async function reclusterLibrary(
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     };
-    void writer.create(db.doc(paths.person(libraryId, id)), person);
+    writes.create(db.doc(paths.person(libraryId, id)), person);
   }
 
   let changed = 0;
@@ -229,7 +228,7 @@ export async function reclusterLibrary(
       if ([...stored].sort().join() === people.join()) continue;
       itemsChanged++;
       writer.update(doc.ref, { people }, { lastUpdateTime: doc.updateTime }).catch(ignore);
-      void writer.set(db.doc(paths.embedding(libraryId, doc.id)), { people }, { merge: true });
+      writes.set(db.doc(paths.embedding(libraryId, doc.id)), { people }, { merge: true });
     }
   }
   log(`${changed} faces and ${itemsChanged} items changed`);
@@ -251,9 +250,9 @@ export async function reclusterLibrary(
       ? existing!.doc.coverFaceId
       : (own.reduce<FaceState | null>((best, face) => (!best || coverRank(face) > coverRank(best) ? face : best), null)?.id ?? null);
     if (existing && existing.doc.faceCount === faceCount && existing.doc.itemCount === itemCount && existing.doc.coverFaceId === coverFaceId) continue;
-    void writer.set(ref, { faceCount, itemCount, coverFaceId, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    writes.set(ref, { faceCount, itemCount, coverFaceId, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   }
-  await writer.close();
+  await writes.close();
 
   const summary: Record<string, PersonSummary> = {};
   const fresh = await db.collection(paths.people(libraryId)).get();

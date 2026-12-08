@@ -15,6 +15,7 @@ import {
   type PersonDoc,
 } from '@replay/shared';
 import { burstCandidates, estimateYears, findDuplicates, suggestDate, suggestFromChapters, suggestFromLook, type DatedFace, type DupeCandidate } from '@replay/vision';
+import { Writes } from './bulk.ts';
 import { Catalog } from './catalog.ts';
 import { vectorOf } from './faces.ts';
 import { PeopleEditError, writeEdit, type EditResult } from './people-edits.ts';
@@ -146,7 +147,8 @@ export async function reviewLibrary(db: Firestore, libraryId: string, options: {
     }
   }
 
-  const writer = db.bulkWriter();
+  const writes = new Writes(db);
+  const { writer } = writes;
   let changed = 0;
   let dates = 0;
   const flagCounts: Partial<Record<ItemFlag, number>> = {};
@@ -187,10 +189,10 @@ export async function reviewLibrary(db: Firestore, libraryId: string, options: {
   for (const [id, group] of groupDocs) {
     const before = openGroups.docs.find((doc) => doc.id === id)?.data() as DupeGroupDoc<Timestamp> | undefined;
     if (before && before.keeper === group.keeper && before.reason === group.reason && before.itemIds.join() === group.itemIds.join()) continue;
-    void writer.set(db.doc(paths.dupe(libraryId, id)), { ...group, updatedAt: now });
+    writes.set(db.doc(paths.dupe(libraryId, id)), { ...group, updatedAt: now });
   }
-  for (const id of open) if (!groupDocs.has(id)) void writer.delete(db.doc(paths.dupe(libraryId, id)));
-  await writer.close();
+  for (const id of open) if (!groupDocs.has(id)) writes.delete(db.doc(paths.dupe(libraryId, id)));
+  await writes.close();
 
   const summary: CleanupSummaryDoc = {
     duplicates: groupDocs.size,

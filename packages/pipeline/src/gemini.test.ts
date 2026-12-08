@@ -34,12 +34,12 @@ describe('cloud captions', () => {
         return answer(good);
       }) as typeof fetch,
     });
-    expect(captioner.version).toBe('gemini-2.5-flash.r1');
+    expect(captioner.version).toBe('gemini-3.5-flash-lite.r1');
     const result = await captioner.caption(Buffer.from('jpeg bytes'), { kind: 'video' });
     expect(result.caption).toBe('Two children build a sandcastle on a beach.');
 
     const [{ url, init }] = requests as [{ url: string; init: RequestInit }];
-    expect(url).toBe('https://us-central1-aiplatform.googleapis.com/v1/projects/replay-family/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent');
+    expect(url).toBe('https://aiplatform.googleapis.com/v1/projects/replay-family/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent');
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer token-1');
     const body = JSON.parse(init.body as string);
     const parts = body.contents[0].parts;
@@ -48,6 +48,14 @@ describe('cloud captions', () => {
     expect(parts[1].text).toContain('Never name, identify, or guess who anyone is');
     expect(parts[1].text).toContain('frame from a home video');
     expect(body.generationConfig.responseSchema.required).toContain('decade');
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'MINIMAL' });
+  });
+
+  it('turns thinking off the way each model generation accepts', async () => {
+    const bodies: Array<{ generationConfig: { thinkingConfig: unknown } }> = [];
+    const send = (async (_url: string, init: RequestInit) => (bodies.push(JSON.parse(init.body as string)), answer(good))) as typeof fetch;
+    await geminiCaptioner({ project: 'p', model: 'gemini-2.5-flash', accessToken: async () => 't', fetch: send }).caption(Buffer.from('x'), { kind: 'photo' });
+    expect(bodies[0]!.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
   });
 
   it('waits and tries again when Vertex is busy, and gives up at once when the request is wrong', async () => {

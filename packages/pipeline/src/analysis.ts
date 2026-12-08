@@ -52,6 +52,7 @@ import {
   type RgbImage,
   type Vision,
 } from '@replay/vision';
+import { Writes } from './bulk.ts';
 import { POSTER_LONG_SIDE } from './encode.ts';
 import { ffmpegPath, run } from './exec.ts';
 import { readItemFaces, saveFaces, vectorOf } from './faces.ts';
@@ -444,7 +445,7 @@ export class Analyzer {
     const duration = item.durationSec ?? 0;
     const year = yearOfDate(item);
     const existing = await db.collection(paths.moments(libraryId)).where('itemId', '==', itemId).select().get();
-    const writer = db.bulkWriter();
+    const writes = new Writes(db);
     const kept = new Set<string>();
     frames.forEach((frame, i) => {
       const sec = frame.sec ?? 0;
@@ -460,10 +461,10 @@ export class Analyzer {
         year,
       };
       if (i === 0) moment.startSec = 0;
-      void writer.set(db.doc(paths.moment(libraryId, id)), moment as FirebaseFirestore.DocumentData);
+      writes.set(db.doc(paths.moment(libraryId, id)), moment as FirebaseFirestore.DocumentData);
     });
-    for (const doc of existing.docs) if (!kept.has(doc.id)) void writer.delete(doc.ref);
-    await writer.close();
+    for (const doc of existing.docs) if (!kept.has(doc.id)) writes.delete(doc.ref);
+    await writes.close();
   }
 
   private async transcribe(libraryId: string, itemId: string, video: StoredVideo, workDir: string): Promise<Transcript> {

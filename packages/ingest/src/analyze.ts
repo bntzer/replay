@@ -53,7 +53,7 @@ export function openAnalyzer(db: Firestore, store: MediaStore, reporter: Reporte
   const { projectId, emulator } = firebaseConfig();
   const captioner = emulator
     ? null
-    : geminiCaptioner({ project: projectId, location: process.env.REPLAY_VERTEX_LOCATION || 'us-central1', model: process.env.REPLAY_CAPTION_MODEL || undefined });
+    : geminiCaptioner({ project: projectId, location: process.env.REPLAY_VERTEX_LOCATION || undefined, model: process.env.REPLAY_CAPTION_MODEL || undefined });
   return new Analyzer({ db, store, vision, transcriber, captioner, chapters: { stamps: macStampReader() }, log: reporter.log });
 }
 

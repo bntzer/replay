@@ -19,7 +19,7 @@ export const STEP_VERSIONS: Record<AnalysisStep, string> = {
   faces: `yunet-${short(MODELS.yunet.sha256)}.sface-${short(MODELS.sface.sha256)}.r2`,
   clip: `siglip-${short(MODELS.siglipVision.sha256)}.r1`,
   quality: 'r1',
-  caption: 'gemini-2.5-flash.r1',
+  caption: 'gemini-3.5-flash-lite.r1',
   transcript: 'whisper-small.r1',
   moments: `siglip-${short(MODELS.siglipVision.sha256)}.r1`,
   poster: 'r1',

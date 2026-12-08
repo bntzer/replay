@@ -242,12 +242,12 @@ export interface DupeGroupDoc<TS = unknown> {
 
 /**
  * What captioning one picture with Gemini costs, for the estimates shown
- * before turning captions on or running a backfill. A 1024-pixel picture is
- * two 768-pixel tiles of 258 tokens; the prompt and the answer are a few
- * hundred more. Prices are Vertex list prices for gemini-2.5-flash, per
- * million tokens, and go stale.
+ * before turning captions on or running a backfill. Gemini 3 counts a
+ * 1024-pixel picture as about 1,080 tokens and the prompt as about 460; the
+ * answer is up to 160. Prices are Vertex global list prices for
+ * gemini-3.5-flash-lite, per million tokens, and go stale.
  */
-export const CAPTION_COST_USD = ((2 * 258 + 350) * 0.3 + 160 * 2.5) / 1e6;
+export const CAPTION_COST_USD = ((1080 + 460) * 0.3 + 160 * 2.5) / 1e6;
 
 /** `libraries/{libraryId}/settings/ai` */
 export interface AiSettingsDoc<TS = unknown> {

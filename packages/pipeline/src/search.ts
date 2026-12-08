@@ -1,5 +1,6 @@
 import type { Firestore, Query } from 'firebase-admin/firestore';
 import { paths, spokenQuery, spokenWords, transcriptWords, yearOfDate, type DatePrecision, type ItemKind, type SearchPlan, type TranscriptDoc } from '@replay/shared';
+import { Writes } from './bulk.ts';
 
 export interface SearchHit {
   itemId: string;
@@ -242,14 +243,14 @@ async function listed(db: Firestore, libraryId: string, plan: SearchPlan, field:
 /** Gives transcripts saved before they were searchable the words to find them by. Returns how many. */
 export async function indexTranscripts(db: Firestore, libraryId: string): Promise<number> {
   const snapshot = await db.collection(paths.transcripts(libraryId)).select('text', 'words').get();
-  const writer = db.bulkWriter();
+  const writes = new Writes(db);
   let changed = 0;
   for (const doc of snapshot.docs) {
     const data = doc.data() as Pick<TranscriptDoc, 'text' | 'words'>;
     if (data.words) continue;
-    void writer.update(doc.ref, { words: transcriptWords(data.text ?? '') });
+    writes.update(doc.ref, { words: transcriptWords(data.text ?? '') });
     changed += 1;
   }
-  await writer.close();
+  await writes.close();
   return changed;
 }

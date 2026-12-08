@@ -126,7 +126,7 @@ function openAnalyzer(): Analyzer {
     store: openStore(),
     vision: new Vision({ fetchModel: storeModelFetcher(openStore()) }),
     // Used only for libraries whose owner turned cloud captions on. The emulators never send pictures out.
-    captioner: EMULATED || !PROJECT ? null : geminiCaptioner({ project: PROJECT, location: process.env.REPLAY_VERTEX_LOCATION || REGION, model: process.env.REPLAY_CAPTION_MODEL || undefined }),
+    captioner: EMULATED || !PROJECT ? null : geminiCaptioner({ project: PROJECT, location: process.env.REPLAY_VERTEX_LOCATION || undefined, model: process.env.REPLAY_CAPTION_MODEL || undefined }),
     log: (line) => console.log(line),
   });
   return analyzer;

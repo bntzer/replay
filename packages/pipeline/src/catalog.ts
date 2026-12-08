@@ -17,6 +17,7 @@ import {
   type LibraryDoc,
   type MonthsSummaryDoc,
 } from '@replay/shared';
+import { Writes } from './bulk.ts';
 import { AnalysisDelta, PeopleDelta, TagsDelta } from './ledger.ts';
 import type { NewItem } from './process.ts';
 
@@ -301,9 +302,9 @@ export class Catalog {
     });
     if (removed) {
       const moments = await this.db.collection(paths.moments(libraryId)).where('itemId', '==', itemId).select().get();
-      const writer = this.db.bulkWriter();
-      for (const doc of moments.docs) void writer.delete(doc.ref);
-      await writer.close();
+      const writes = new Writes(this.db);
+      for (const doc of moments.docs) writes.delete(doc.ref);
+      await writes.close();
     }
     return removed;
   }
@@ -338,7 +339,7 @@ export class Catalog {
       this.db.collection(paths.moments(libraryId)).where('itemId', '==', itemId).select().get(),
       this.db.doc(paths.embedding(libraryId, itemId)).get(),
     ]);
-    const writer = this.db.bulkWriter();
+    const { writer } = new Writes(this.db);
     // A face or moment can go between the read and the write, with nothing left to date.
     const gone = () => {};
     for (const doc of faces.docs) writer.update(doc.ref, { takenAt: item.takenAt, year }).catch(gone);

@@ -4,7 +4,9 @@ import { normalizeTag, type ItemDoc } from '@replay/shared';
 import { STEP_VERSIONS } from '@replay/vision';
 import type { CaptionResult, Captioner } from './analysis.ts';
 
-export const DEFAULT_CAPTION_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_CAPTION_MODEL = 'gemini-3.5-flash-lite';
+/** Where Vertex serves the default model. Gemini 3 models are only served from the global endpoint. */
+export const DEFAULT_CAPTION_LOCATION = 'global';
 /** The long side of the copy sent. Gemini sees no more detail than this anyway. */
 export const CAPTION_LONG_SIDE = 1024;
 
@@ -100,7 +102,7 @@ export function readCaption(text: string): CaptionResult {
  */
 export function geminiCaptioner(options: GeminiOptions): Captioner {
   const model = options.model ?? DEFAULT_CAPTION_MODEL;
-  const location = options.location ?? 'us-central1';
+  const location = options.location ?? DEFAULT_CAPTION_LOCATION;
   const host = location === 'global' ? 'aiplatform.googleapis.com' : `${location}-aiplatform.googleapis.com`;
   const url = `https://${host}/v1/projects/${options.project}/locations/${location}/publishers/google/models/${model}:generateContent`;
   const token = options.accessToken ?? defaultToken();
@@ -123,7 +125,8 @@ export function geminiCaptioner(options: GeminiOptions): Captioner {
         responseSchema: SCHEMA,
         temperature: 0.2,
         maxOutputTokens: 1024,
-        thinkingConfig: { thinkingBudget: 0 },
+        // Gemini 2 models take a token budget; Gemini 3 models refuse one and take a level.
+        thinkingConfig: model.startsWith('gemini-2') ? { thinkingBudget: 0 } : { thinkingLevel: 'MINIMAL' },
       },
     };
     const response = await send(url, {
