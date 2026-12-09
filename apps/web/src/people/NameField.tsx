@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { PERSON_NAME_MAX_LENGTH, listPeople, searchPeople } from '@replay/shared';
 import { useLibrary } from '../data/LibraryProvider.tsx';
-import { Button, Input } from '../ui.tsx';
+import { Button, Input, chipClass } from '../ui.tsx';
 
 /** Someone already in the library, or a name for someone new. */
 export type Who = { personId: string; name: string } | { name: string };
@@ -71,7 +71,7 @@ export function NameField({ onPick, exclude = null, label = 'Name', placeholder 
                 type="button"
                 disabled={busy}
                 onClick={() => void pick({ personId: person.id, name: person.name })}
-                className="rounded-full bg-stone-800 px-3 py-1.5 text-sm hover:bg-stone-700 hover:text-amber-300"
+                className={chipClass(false, "hover:bg-accent hover:text-white")}
               >
                 {person.name}
               </button>

@@ -30,7 +30,7 @@ function Bar({ label, detail, done, total }: { label: string; detail: string; do
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="font-medium">{label}</p>
-        <p className="text-sm text-stone-400">{detail}</p>
+        <p className="text-sm text-pencil">{detail}</p>
       </div>
       <div
         role="progressbar"
@@ -38,9 +38,9 @@ function Bar({ label, detail, done, total }: { label: string; detail: string; do
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.floor(fraction * 100)}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-stone-800"
+        className="mt-2 h-2 overflow-hidden rounded-xs border border-ink bg-label/60"
       >
-        <div className="h-full rounded-full bg-amber-400 transition-[width] duration-500" style={{ width: `${fraction * 100}%` }} />
+        <div className="h-full bg-accent" style={{ width: `${fraction * 100}%` }} />
       </div>
     </div>
   );
@@ -49,9 +49,32 @@ function Bar({ label, detail, done, total }: { label: string; detail: string; do
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-sm font-medium uppercase tracking-wide text-stone-500">{title}</h2>
+      <h2 className="font-display text-lg font-bold tracking-wide text-ink uppercase">{title}</h2>
       <div className="mt-2">{children}</div>
     </section>
+  );
+}
+
+/**
+ * The footage still to encode and upload. Videos are what an import spends
+ * most of its time on, and their pace is steadier in footage than in files.
+ */
+function VideosLeft({ videos, elapsedSec, pacing }: { videos: Status['videos']; elapsedSec: number; pacing: boolean }) {
+  const left = videos.total - videos.done;
+  const secLeft = Math.max(0, videos.totalSec - videos.doneSec);
+  // Footage per hour so far, once there is enough of a run to go by.
+  const perHour = pacing && elapsedSec >= 120 && videos.doneSec > 0 ? (videos.doneSec / elapsedSec) * 3600 : null;
+  return (
+    <Section title="Videos left">
+      <p className="text-ink">
+        {count(left)} {left === 1 ? 'video' : 'videos'}, {formatDuration(secLeft)} of footage, still to encode and upload.
+      </p>
+      {perHour !== null && (
+        <p className="mt-1 text-sm text-pencil">
+          Encoding {formatDuration(perHour)} of footage an hour so far · about {formatTimeLeft((secLeft / perHour) * 3600)} for the videos at that pace.
+        </p>
+      )}
+    </Section>
   );
 }
 
@@ -75,8 +98,8 @@ function Report({ status, now }: { status: Status; now: number }) {
 
   return (
     <>
-      <p className={`mt-2 text-lg ${quiet ? 'text-red-300' : 'text-stone-200'}`}>{headline}</p>
-      <p className="mt-1 text-sm text-stone-400">
+      <p className={`mt-2 text-lg ${quiet ? 'text-danger' : 'text-ink'}`}>{headline}</p>
+      <p className="mt-1 text-sm text-pencil">
         Started {when(status.startedAt)}
         {running && !quiet && ` · last heard from ${ago(now - updated)}`}
         {status.failed > 0 && ` · ${count(status.failed)} failed`}
@@ -110,16 +133,20 @@ function Report({ status, now }: { status: Status; now: number }) {
         )}
       </div>
 
+      {videos.done < videos.total && (
+        <VideosLeft videos={videos} elapsedSec={(updated - started) / 1000} pacing={running && !quiet} />
+      )}
+
       {library && (
-        <p className="mt-5 text-sm text-stone-400">
+        <p className="mt-5 text-sm text-pencil">
           In the library now: {count(library.photoCount)} photos and {count(library.videoCount)} videos,{' '}
-          {formatBytes(library.originalBytes)} of originals. <Link to="/" className="text-amber-400 hover:underline">Browse</Link>
+          {formatBytes(library.originalBytes)} of originals. <Link to="/" className="text-accent hover:underline">Browse</Link>
         </p>
       )}
 
       {status.active.length > 0 && (
         <Section title="Working on">
-          <ul className="space-y-1 text-sm text-stone-300">
+          <ul className="space-y-1 text-sm text-pencil">
             {status.active.map((line) => (
               <li key={line} className="truncate">{line}</li>
             ))}
@@ -129,7 +156,7 @@ function Report({ status, now }: { status: Status; now: number }) {
 
       {status.recentVideos.length > 0 && (
         <Section title="Latest videos added">
-          <ul className="space-y-1 text-sm text-stone-300">
+          <ul className="space-y-1 text-sm text-pencil">
             {status.recentVideos.map((line) => (
               <li key={line} className="truncate">{line}</li>
             ))}
@@ -139,15 +166,15 @@ function Report({ status, now }: { status: Status; now: number }) {
 
       {status.failures.length > 0 && (
         <Section title={status.failed > status.failures.length ? `Latest ${status.failures.length} of ${count(status.failed)} failures` : 'Failures'}>
-          <ul className="divide-y divide-stone-800 text-sm">
+          <ul className="divide-y divide-ink/20 text-sm">
             {status.failures.map((failure) => (
               <li key={failure.file} className="py-2">
-                <p className="truncate text-stone-200">{failure.file}</p>
-                <p className="text-stone-400">{failure.message}</p>
+                <p className="truncate text-ink">{failure.file}</p>
+                <p className="text-pencil">{failure.message}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-stone-500">Running the import again retries the files that failed.</p>
+          <p className="mt-2 text-sm text-pencil">Running the import again retries the files that failed.</p>
         </Section>
       )}
     </>
@@ -183,14 +210,14 @@ export function ImportPage() {
   return (
     <Page>
       <div className="mx-auto max-w-3xl pt-4">
-        <h1 className="font-display text-3xl font-semibold">Import</h1>
+        <h1 className="font-display text-3xl font-bold tracking-wide uppercase sm:text-4xl">Import</h1>
         {error && (
           <div className="mt-4">
             <ErrorNote>{error}</ErrorNote>
           </div>
         )}
         {!error && status === undefined && <Spinner label="Loading the import’s progress" />}
-        {!error && status === null && <p className="mt-4 text-stone-400">No import has been run for this library yet.</p>}
+        {!error && status === null && <p className="mt-4 text-pencil">No import has been run for this library yet.</p>}
         {!error && status && <Report status={status} now={now} />}
       </div>
     </Page>

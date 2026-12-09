@@ -16,7 +16,7 @@ import { useItemsById } from '../data/actions.ts';
 import { useBuckets, type Item } from '../data/buckets.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { thumbUrl } from '../data/media.ts';
-import { ErrorNote, Segmented, Spinner } from '../ui.tsx';
+import { ErrorNote, Osd, Panel, STICKER, Segmented, Spinner } from '../ui.tsx';
 import { useUploadActions } from '../upload/UploadProvider.tsx';
 import { Viewer } from '../viewer/Viewer.tsx';
 import { Grid, VIEWER_STATE, displayOrder, type GridHandle, type GridSection } from './Grid.tsx';
@@ -108,8 +108,8 @@ export function Page({ children }: { children: ReactNode }) {
       {error && <ErrorNote>{error}</ErrorNote>}
       {children}
       {dropping && (
-        <div className="pointer-events-none fixed inset-3 z-40 flex items-center justify-center rounded-2xl border-2 border-dashed border-amber-400 bg-stone-950/80">
-          <p className="font-display text-2xl text-amber-300">Drop to add to the library</p>
+        <div className="pointer-events-none fixed inset-3 z-40 flex items-center justify-center rounded-md border-[3px] border-dashed border-accent bg-paper/85">
+          <p className="font-display text-3xl font-bold tracking-wide text-accent uppercase">Drop to add to the library</p>
         </div>
       )}
     </div>
@@ -148,7 +148,7 @@ function Scrubber({ marks, active, onJump }: { marks: Mark[]; active: string | n
     <nav
       ref={rail}
       aria-label="Jump to a year"
-      className="fixed top-20 right-0 bottom-4 z-20 flex w-10 touch-none flex-col items-center justify-between py-1 text-[10px] select-none sm:w-12 sm:text-xs"
+      className="fixed top-20 right-0 bottom-4 z-20 flex w-10 touch-none flex-col items-center justify-between py-1 font-mono text-[9px] font-bold select-none sm:w-12 sm:text-[10px]"
       onPointerDown={(event) => {
         dragging.current = true;
         last.current = null;
@@ -169,8 +169,8 @@ function Scrubber({ marks, active, onJump }: { marks: Mark[]; active: string | n
             onClick={(event) => event.detail === 0 && onJump(mark.key)}
             aria-current={current ? 'true' : undefined}
             aria-label={mark.label}
-            className={`rounded px-1 leading-none tabular-nums focus-visible:outline-2 focus-visible:outline-amber-400 ${
-              current ? 'font-semibold text-amber-400' : 'text-stone-500 hover:text-stone-200'
+            className={`rounded-xs px-1 py-px leading-none tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${
+              current ? 'border border-ink bg-accent text-white' : 'text-pencil hover:text-ink'
             }`}
           >
             {index % step === 0 || current ? mark.label : '·'}
@@ -203,7 +203,7 @@ function ContinueWatching() {
 
   return (
     <section aria-labelledby="continue-heading" className="pt-4">
-      <h2 id="continue-heading" className="mb-3 text-sm font-medium text-stone-400">
+      <h2 id="continue-heading" className="mb-3 font-display text-xl font-bold tracking-wide uppercase">
         Continue watching
       </h2>
       <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
@@ -214,18 +214,18 @@ function ContinueWatching() {
               <Link
                 to={`/?item=${id}&b=${item.bucket}`}
                 state={VIEWER_STATE}
-                className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+                className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="relative aspect-video overflow-hidden rounded-lg bg-stone-900">
+                <Panel className="relative aspect-video overflow-hidden bg-ink shadow-hard-sm">
                   <img src={thumbUrl(mediaToken, libraryId, id)} crossOrigin="anonymous" alt="" className="size-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
-                    <div className="h-full bg-amber-400" style={{ width: `${(entry.positionSec / entry.durationSec) * 100}%` }} />
+                  <div className="absolute inset-x-0 bottom-0 h-1.5 bg-paper/40">
+                    <div className="h-full bg-accent" style={{ width: `${(entry.positionSec / entry.durationSec) * 100}%` }} />
                   </div>
-                </div>
-                <p className="mt-1.5 truncate text-sm text-stone-200 group-hover:text-amber-300">
+                </Panel>
+                <p className="mt-2 truncate text-sm font-medium text-ink group-hover:text-accent">
                   {item.caption || item.event || bucketLabel(item.bucket)}
                 </p>
-                <p className="text-xs text-stone-500">{formatDuration(entry.durationSec - entry.positionSec)} left</p>
+                <Osd className="text-pencil">{formatDuration(entry.durationSec - entry.positionSec)} left</Osd>
               </Link>
             </li>
           );
@@ -392,16 +392,14 @@ function Stream() {
     <>
       {isEmpty ? (
         <div className="py-24 text-center">
-          <h1 className="font-display text-2xl">Nothing here yet</h1>
-          <p className="mt-2 text-stone-400">Add photos and videos with the Add button, or drop them onto this page.</p>
+          <h1 className="font-display text-3xl font-bold tracking-wide uppercase">Nothing here yet</h1>
+          <p className="mt-2 text-pencil">Add photos and videos with the Add button, or drop them onto this page.</p>
         </div>
       ) : (
         <div className="pr-8 sm:pr-10">
           {filter !== 'photo' && <ContinueWatching />}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4">
-            <p className="text-sm text-stone-400">
-              {library ? `${plural(library.photoCount, 'photo')} · ${plural(library.videoCount, 'video')}` : ''}
-            </p>
+            <Osd className="text-pencil">{library ? `${plural(library.photoCount, 'photo')} · ${plural(library.videoCount, 'video')}` : ''}</Osd>
             <div className="flex flex-wrap gap-2">
               <KindFilterControl value={filter} onChange={setFilter} />
               <Segmented label="Order" options={ORDER_OPTIONS} value={order} onChange={setOrder} />
@@ -409,7 +407,7 @@ function Stream() {
             </div>
           </div>
           {filter !== 'all' && sections.length === 0 ? (
-            <p className="py-20 text-center text-stone-400">{NONE_OF_KIND[filter]}</p>
+            <p className="py-20 text-center text-pencil">{NONE_OF_KIND[filter]}</p>
           ) : (
             <Grid
               ref={grid}
@@ -447,7 +445,7 @@ function Stream() {
 /** Starts picking items, to tag, date or delete many at once. */
 export function SelectButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-lg px-3 py-1.5 text-sm text-stone-300 ring-1 ring-stone-700 hover:bg-stone-800 hover:text-stone-100">
+    <button type="button" onClick={onClick} className={`${STICKER} rounded bg-page px-2.5 py-1 text-sm font-medium hover:bg-label/40`}>
       Pick
     </button>
   );

@@ -42,9 +42,9 @@ function MemberRow({ member, isSelf, viewerRole }: { member: Member; isSelf: boo
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">
             {name}
-            {isSelf && <span className="font-normal text-stone-500"> (you)</span>}
+            {isSelf && <span className="font-normal text-pencil"> (you)</span>}
           </p>
-          <p className="truncate text-sm text-stone-400">
+          <p className="truncate text-sm text-pencil">
             {member.displayName && member.email ? `${member.email} · ` : ''}
             {ROLE_LABEL[member.role]}
           </p>
@@ -84,7 +84,7 @@ function MemberRow({ member, isSelf, viewerRole }: { member: Member; isSelf: boo
           ))}
       </div>
       {confirming && !error && (
-        <p className="mt-2 text-sm text-stone-400">
+        <p className="mt-2 text-sm text-pencil">
           {name} will need a new invite to come back. What they added stays in the library. Their access ends within
           about an hour, and anything they already have open can stay viewable for up to 12 hours after that.
         </p>
@@ -127,11 +127,11 @@ export function MembersTab() {
 
   return (
     <>
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-pencil">
         Everyone here can see the whole library and add to it. Admins can also edit and delete anything, invite people
         and remove members.{role === 'owner' ? '' : ' Only the owner can change who is an admin.'}
       </p>
-      <ul className="mt-2 divide-y divide-stone-800">
+      <ul className="mt-2 divide-y divide-ink/20">
         {members.map((member) => (
           <MemberRow key={member.uid} member={member} isSelf={member.uid === user.uid} viewerRole={role} />
         ))}

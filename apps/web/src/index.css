@@ -1,16 +1,39 @@
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
 @import 'tailwindcss';
 
+/* Kodachrome. The values come from docs/brand/directions.mjs. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', Impact, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --color-paper: #f4ecd8; /* app background */
+  --color-page: #fbf6e9; /* cards, sheets */
+  --color-label: #e0a526; /* sticker labels, chips */
+  --color-accent: #c8321e; /* primary action, wordmark, selection */
+  --color-cyan: #5fa8b5; /* secondary accent, links, done */
+  --color-ink: #1f1a17; /* text and every border */
+  --color-pencil: #6a5f54; /* secondary text */
+  --color-danger: #b3261e;
+  --color-raised: #2b2522; /* darkroom surfaces inside the viewer */
+
+  --shadow-hard: 2px 2px 0 var(--color-ink);
+  --shadow-hard-sm: 1.5px 1.5px 0 var(--color-ink);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  @apply bg-stone-950 text-stone-100 antialiased;
+  @apply bg-paper text-ink antialiased;
 }
 
 /* Player buttons for things this browser or device cannot do. */

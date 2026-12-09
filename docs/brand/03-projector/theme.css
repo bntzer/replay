@@ -1,0 +1,28 @@
+/* Projector: letterboxed tiles, filmstrip rail, title-card numerals. */
+:root {
+  --display-tracking: 0.12em;
+  --display-transform: uppercase;
+  --tile-gap: 4px;
+}
+.page-head .section, .section-title, .cover .tagline { font-weight: 400; }
+.section-title { font-size: 26pt; }
+.wordmark:not(.lockup) { position: relative; display: inline-block; }
+.wordmark:not(.lockup)::after { content: ""; position: absolute; left: 0; bottom: -0.08em; width: 60%; height: 0.05em; background: var(--accent-deep); }
+.cover .wordmark:not(.lockup)::after { bottom: -0.05em; }
+.tiles { grid-template-columns: repeat(2, 1fr); }
+.tile { aspect-ratio: 16 / 9; background: var(--surface); }
+.tile .ph { inset: 0 12.5%; }
+.tile .dur { color: var(--accent-deep); background: none; font-weight: 500; }
+.tile.selected { outline-color: var(--accent); }
+.tile .pick { border-color: var(--bg); }
+.year-rail { font-size: 12pt; border-left: 3px dashed color-mix(in srgb, var(--muted) 60%, transparent); padding-left: 0.12in; letter-spacing: 0.06em; }
+.year-rail .y.active { font-size: 16pt; color: var(--accent); font-weight: 400; }
+.btn.prominent { color: #0b1020; }
+.chip.active { color: #0b1020; }
+.scrubber { height: 2px; }
+.scrubber .fill { background: var(--accent-deep); }
+.scrubber .head { background: var(--accent); width: 10px; height: 10px; }
+.continue .thumb::after { background: var(--accent-deep); }
+.upload-row .bar::after { background: var(--accent-deep); }
+.selection-bar .actions { color: var(--accent-deep); }
+.contrast .pass { color: var(--accent-deep); }

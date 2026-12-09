@@ -62,6 +62,15 @@ targets:
         UIBackgroundModes:
           - audio
         ITSAppUsesNonExemptEncryption: false
+        # The brand fonts in Replay/Fonts, under the SIL Open Font Licence.
+        UIAppFonts:
+          - Barlow-Regular.ttf
+          - Barlow-Medium.ttf
+          - Barlow-SemiBold.ttf
+          - BarlowCondensed-SemiBold.ttf
+          - BarlowCondensed-Bold.ttf
+          - SpaceMono-Regular.ttf
+          - SpaceMono-Bold.ttf
         # Asked for when a photo or video is saved from the share sheet.
         NSPhotoLibraryAddUsageDescription: Replay saves the photos and videos you choose to keep to your library.
         # Google Sign-In returns to the app through this scheme.

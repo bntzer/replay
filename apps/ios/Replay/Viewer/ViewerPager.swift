@@ -23,7 +23,7 @@ struct ViewerPager<Content: View>: UIViewControllerRepresentable {
             navigationOrientation: .horizontal,
             options: [.interPageSpacing: 20]
         )
-        controller.view.backgroundColor = .black
+        controller.view.backgroundColor = UIColor(Theme.ink)
         controller.dataSource = locked ? nil : context.coordinator
         controller.delegate = context.coordinator
         context.coordinator.sync(controller)
@@ -43,7 +43,7 @@ struct ViewerPager<Content: View>: UIViewControllerRepresentable {
         init(page: ViewerPage, rootView: AnyView) {
             self.page = page
             super.init(rootView: rootView)
-            view.backgroundColor = .black
+            view.backgroundColor = UIColor(Theme.ink)
         }
 
         @available(*, unavailable)

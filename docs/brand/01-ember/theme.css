@@ -1,0 +1,13 @@
+/* Ember: refinements on top of the shared components. */
+:root {
+  --display-tracking: -0.02em;
+  --tile-gap: 3px;
+}
+.wordmark { font-variation-settings: 'opsz' 144, 'SOFT' 0; }
+.tile { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
+.tile .ph { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
+.year-rail .y { font-size: 10pt; }
+.year-rail .y.active { font-size: 12pt; }
+.btn.prominent { color: #000; }
+/* Grain lives on empty states only; shown here as the placeholder treatment. */
+.placeholder-note { background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 3px 3px; }

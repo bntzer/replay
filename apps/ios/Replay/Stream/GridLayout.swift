@@ -26,7 +26,7 @@ struct GridSection {
 /// Sections that have not loaded are given the room their item count says they will need,
 /// so the page is its full length from the start and the rail of years can jump anywhere in it.
 struct GridLayout {
-    static let gap: CGFloat = 4
+    static let gap: CGFloat = 8
     static let titleHeight: CGFloat = 60
     static let captionHeight: CGFloat = 36
 

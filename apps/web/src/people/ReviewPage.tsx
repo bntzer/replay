@@ -6,7 +6,7 @@ import { useFacesToCheck } from '../data/faces.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { Page } from '../stream/StreamPage.tsx';
 import type { Face } from '../data/faces.ts';
-import { BackIcon, Button, CloseIcon, ErrorNote, SearchIcon, Spinner } from '../ui.tsx';
+import { BackIcon, Button, CloseIcon, ErrorNote, Osd, SearchIcon, Spinner } from '../ui.tsx';
 import { FaceInPhoto, FacePhoto } from './FaceImage.tsx';
 import { NameField, type Who } from './NameField.tsx';
 import { UndoBar, type Done } from './UndoBar.tsx';
@@ -88,12 +88,12 @@ export function ReviewPage() {
   return (
     <Page>
       <div className="flex items-center gap-2 pt-4">
-        <Link to={`/people/${id}`} aria-label={`Back to ${name}`} className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
+        <Link to={`/people/${id}`} aria-label={`Back to ${name}`} className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-label/40">
           <BackIcon />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-2xl font-semibold sm:text-3xl">Is this {name}?</h1>
-          <p className="text-sm text-stone-400">
+          <h1 className="truncate font-display text-3xl font-bold tracking-wide uppercase sm:text-4xl">Is this {name}?</h1>
+          <p className="text-sm text-pencil">
             {faces === null ? '' : faces.length === 0 ? 'Nothing left to check.' : `${faces.length.toLocaleString()} to check, least sure first. Tap any that are not ${name}.`}
           </p>
         </div>
@@ -102,8 +102,8 @@ export function ReviewPage() {
       {faces === null ? (
         <Spinner />
       ) : faces.length === 0 ? (
-        <p className="mx-auto max-w-md py-20 text-center text-stone-400">
-          Every face put with {name} has been looked at. <Link to={`/people/${id}`} className="text-amber-300 hover:underline">Back to {name}</Link>
+        <p className="mx-auto max-w-md py-20 text-center text-pencil">
+          Every face put with {name} has been looked at. <Link to={`/people/${id}`} className="text-accent hover:underline">Back to {name}</Link>
         </p>
       ) : (
         <>
@@ -117,22 +117,22 @@ export function ReviewPage() {
                     onClick={() => toggle(face.id)}
                     aria-pressed={rejected}
                     aria-label={`${rejected ? 'Not' : 'Is'} ${name}${face.year ? `, ${face.year}` : ''}`}
-                    className="relative block w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+                    className="relative block w-full overflow-hidden rounded border-[1.5px] border-ink shadow-hard-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <FaceInPhoto face={face} className={`aspect-square w-full transition ${rejected ? 'opacity-30 grayscale' : ''}`} />
+                    <FaceInPhoto face={face} className={`aspect-square w-full ${rejected ? 'opacity-30 grayscale' : ''}`} />
                     {rejected && (
-                      <span className="absolute inset-0 flex items-center justify-center text-red-400">
+                      <span className="absolute inset-0 flex items-center justify-center text-danger">
                         <CloseIcon className="size-10" />
                       </span>
                     )}
-                    {face.year && <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[11px] tabular-nums">{face.year}</span>}
+                    {face.year && <Osd className="absolute bottom-1 left-1 rounded-xs border border-ink bg-label px-1 text-[10px] text-ink">{face.year}</Osd>}
                   </button>
                   <button
                     type="button"
                     onClick={() => setLooking(face)}
                     aria-label="See the whole photo"
                     title="See the whole photo"
-                    className="absolute top-1 right-1 rounded-full bg-black/60 p-1.5 text-stone-200 hover:bg-black/80 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="absolute top-1 right-1 rounded-full border border-ink bg-page/90 p-1.5 text-ink hover:bg-label focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <SearchIcon className="size-4" />
                   </button>
@@ -140,15 +140,15 @@ export function ReviewPage() {
               );
             })}
           </ul>
-          <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-end gap-3 bg-stone-950/90 py-4 backdrop-blur">
+          <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-end gap-3 border-t-[1.5px] border-ink bg-paper py-4">
             {error && <ErrorNote>{error}</ErrorNote>}
             {splitting && not.size > 0 && (
-              <div className="w-full max-w-xl space-y-2 rounded-xl bg-stone-900 p-4">
-                <p className="text-sm text-stone-300">
+              <div className="w-full max-w-xl space-y-2 rounded-md border-[1.5px] border-ink bg-page p-4">
+                <p className="text-sm text-pencil">
                   Who are the {not.size} tapped? Choose someone already here, or type a new name. They are taken off {name} either way.
                 </p>
                 <NameField onPick={split} exclude={id} placeholder="Who are they?" submitLabel="Move" autoFocus />
-                <button type="button" onClick={() => void split(null)} disabled={busy} className="text-xs text-stone-400 hover:text-stone-100 hover:underline">
+                <button type="button" onClick={() => void split(null)} disabled={busy} className="text-xs text-pencil hover:text-ink hover:underline">
                   Not sure who. Keep them together as someone to name later
                 </button>
               </div>

@@ -40,10 +40,10 @@ function CloudCaptions({ settings }: { settings: AiSettingsDoc | null }) {
   };
 
   return (
-    <section aria-labelledby="captions-heading" className="space-y-3 rounded-xl bg-stone-900 p-5">
+    <section aria-labelledby="captions-heading" className="space-y-3 rounded-md border-[1.5px] border-ink bg-page p-5 shadow-hard">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="captions-heading" className="flex-1 font-medium">
-          Cloud captions <span className="pl-1 text-sm font-normal text-stone-400">{on ? 'On' : 'Off'}</span>
+          Cloud captions <span className="pl-1 text-sm font-normal text-pencil">{on ? 'On' : 'Off'}</span>
         </h2>
         {role === 'owner' && (
           <Button variant={on ? undefined : 'primary'} disabled={busy || settings === undefined} onClick={toggle}>
@@ -51,7 +51,7 @@ function CloudCaptions({ settings }: { settings: AiSettingsDoc | null }) {
           </Button>
         )}
       </div>
-      <div className="space-y-2 text-sm text-stone-400">
+      <div className="space-y-2 text-sm text-pencil">
         <p>
           Everything else here runs on Replay’s own servers. Cloud captions send a smaller copy of each picture (1024 pixels, with no names, faces matched, places or
           other details) to Google’s Gemini model in this library’s own Google Cloud project, where Google does not train on it. Gemini writes a caption and tags
@@ -60,7 +60,7 @@ function CloudCaptions({ settings }: { settings: AiSettingsDoc | null }) {
         <p>
           About ${(CAPTION_COST_USD * 1000).toFixed(2)} for every 1,000 pictures: about ${cost.toFixed(2)} for the{' '}
           {photos.toLocaleString()} photos here now. New photos and videos are captioned as they arrive; the ones already here are captioned by the next{' '}
-          <code className="rounded bg-stone-800 px-1 text-xs">pnpm replay analyze</code> run.
+          <code className="rounded-xs border border-ink/40 bg-paper px-1 font-mono text-xs">pnpm replay analyze</code> run.
         </p>
         {role !== 'owner' && <p>Only the owner of the library can turn this on or off.</p>}
       </div>
@@ -83,13 +83,13 @@ export function AnalysisTab() {
     <div className="space-y-6">
       <CloudCaptions settings={settings} />
       <section aria-labelledby="progress-heading">
-        <h2 id="progress-heading" className="mb-3 text-sm font-medium text-stone-400">
+        <h2 id="progress-heading" className="mb-3 font-display text-lg font-bold tracking-wide uppercase">
           Looked at so far
         </h2>
         {steps.length === 0 ? (
-          <p className="text-sm text-stone-500">Nothing yet. Photos and videos are looked at as they are added, and older ones by <code>pnpm replay analyze</code>.</p>
+          <p className="text-sm text-pencil">Nothing yet. Photos and videos are looked at as they are added, and older ones by <code>pnpm replay analyze</code>.</p>
         ) : (
-          <ul className="divide-y divide-stone-800">
+          <ul className="divide-y divide-ink/20">
             {steps.map((step) => {
               const done = sum(summary?.steps[step]);
               const failed = sum(summary?.failed?.[step]);
@@ -97,10 +97,10 @@ export function AnalysisTab() {
               return (
                 <li key={step} className="flex items-baseline gap-3 py-2.5 text-sm">
                   <span className="flex-1">{STEP_LABELS[step]}</span>
-                  {failed > 0 && <span className="text-stone-500">{failed.toLocaleString()} could not be read</span>}
-                  <span className="w-44 text-right text-stone-300 tabular-nums">
+                  {failed > 0 && <span className="text-pencil">{failed.toLocaleString()} could not be read</span>}
+                  <span className="w-44 text-right text-pencil tabular-nums">
                     {done.toLocaleString()}
-                    {of > 0 && <span className="text-stone-500"> of {of.toLocaleString()}</span>}
+                    {of > 0 && <span className="text-pencil"> of {of.toLocaleString()}</span>}
                   </span>
                 </li>
               );

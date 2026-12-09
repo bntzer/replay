@@ -37,7 +37,7 @@ export function ItemTags({ item }: { item: Item }) {
   if (tags.length === 0 && !editing) {
     return (
       <div className="flex justify-center">
-        <button type="button" onClick={() => setEditing(true)} className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs text-stone-500 hover:bg-stone-900 hover:text-stone-200">
+        <button type="button" onClick={() => setEditing(true)} className="flex items-center gap-1 rounded-xs px-2.5 py-0.5 text-xs text-paper/70 hover:bg-paper/15 hover:text-paper">
           <PlusIcon className="size-3.5" /> Add a tag
         </button>
       </div>
@@ -47,8 +47,8 @@ export function ItemTags({ item }: { item: Item }) {
     <div className="space-y-1">
       <ul className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Tags">
         {tags.map((tag) => (
-          <li key={tag} className="flex items-center rounded-full bg-stone-900 text-xs text-stone-300">
-            <Link to={`/?q=${encodeURIComponent(tag)}`} className={`py-0.5 hover:text-amber-300 ${editing ? 'pr-1 pl-2.5' : 'px-2.5'}`}>
+          <li key={tag} className="flex items-center rounded border border-ink bg-label text-xs font-medium text-ink shadow-[1.5px_1.5px_0_var(--color-paper)]">
+            <Link to={`/?q=${encodeURIComponent(tag)}`} className={`py-0.5 hover:text-accent ${editing ? 'pr-1 pl-2.5' : 'px-2.5'}`}>
               {tag}
             </Link>
             {editing && (
@@ -57,7 +57,7 @@ export function ItemTags({ item }: { item: Item }) {
                 onClick={() => void change([], [tag])}
                 disabled={busy}
                 aria-label={`Take off “${tag}”`}
-                className="mr-0.5 flex size-5 items-center justify-center rounded-full text-stone-500 hover:bg-stone-700 hover:text-stone-100"
+                className="mr-0.5 flex size-5 items-center justify-center rounded-xs text-ink/70 hover:bg-ink/15 hover:text-ink"
               >
                 <CloseIcon className="size-3" />
               </button>
@@ -74,25 +74,25 @@ export function ItemTags({ item }: { item: Item }) {
                 aria-label="Tag to add"
                 list="viewer-tags"
                 autoFocus
-                className="w-28 rounded-full border border-stone-700 bg-stone-900 px-2.5 py-0.5 text-xs text-stone-100 placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
+                className="w-28 rounded border border-paper/40 bg-raised px-2.5 py-0.5 text-xs text-paper placeholder:text-paper/50 focus:border-label focus:outline-none"
               />
               <datalist id="viewer-tags">
                 {libraryTags.slice(0, 200).map((tag) => (
                   <option key={tag.key} value={tag.name} />
                 ))}
               </datalist>
-              <button type="button" onClick={() => setEditing(false)} className="rounded-full px-2 py-0.5 text-xs text-amber-300 hover:bg-stone-900">
+              <button type="button" onClick={() => setEditing(false)} className="rounded-xs px-2 py-0.5 text-xs text-label hover:bg-paper/15">
                 Done
               </button>
             </form>
           ) : (
-            <button type="button" onClick={() => setEditing(true)} className="rounded-full px-2 py-0.5 text-xs text-stone-500 hover:bg-stone-900 hover:text-stone-200">
+            <button type="button" onClick={() => setEditing(true)} className="rounded-xs px-2 py-0.5 text-xs text-paper/70 hover:bg-paper/15 hover:text-paper">
               Edit tags
             </button>
           )}
         </li>
       </ul>
-      {error && <p className="text-center text-xs text-red-300">{error}</p>}
+      {error && <p className="text-center text-xs text-accent">{error}</p>}
     </div>
   );
 }

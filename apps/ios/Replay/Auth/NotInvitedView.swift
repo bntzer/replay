@@ -17,10 +17,10 @@ struct NotInvitedView: View {
                     ProgressView("Using your invite").padding(.top, 24)
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("You need an invite").font(.headline)
+                        Text("You need an invite").displayType(.title2).foregroundStyle(Theme.ink)
                         Text(explanation)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(.brand(.subheadline))
+                            .foregroundStyle(Theme.pencil)
                         TextField("Paste your invite link", text: $pasted)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -28,11 +28,11 @@ struct NotInvitedView: View {
                             .onSubmit(useInvite)
                             .modifier(FieldStyle())
                         Button("Use invite", action: useInvite)
-                            .buttonStyle(WideButtonStyle(prominent: true))
+                            .buttonStyle(StickerButtonStyle(.primary))
                             .disabled(pasted.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding(20)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .panel()
 
                     if let message = pasteError ?? auth.inviteError { ErrorNote(message: message) }
 

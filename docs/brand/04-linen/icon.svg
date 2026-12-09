@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon" style="--icon-bg:#f7f3ee; --icon-fg:#ffffff; --icon-accent:#b0532f; --icon-secondary:#8a9a7b; --icon-shadow:#2b2825">
+  <!-- Linen: two fanned photo prints; the front one carries a small terracotta play dot. -->
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" style="flood-color: var(--icon-shadow)" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <g transform="rotate(-9 512 512)" filter="url(#soft)">
+    <rect x="262" y="292" width="500" height="400" rx="40" style="fill: var(--icon-fg)"/>
+    <rect x="298" y="328" width="428" height="284" rx="22" style="fill: var(--icon-secondary)" opacity="0.35"/>
+  </g>
+  <g transform="rotate(5 512 512)" filter="url(#soft)">
+    <rect x="262" y="332" width="500" height="400" rx="40" style="fill: var(--icon-fg)"/>
+    <rect x="298" y="368" width="428" height="284" rx="22" style="fill: var(--icon-secondary)"/>
+    <circle cx="676" cy="602" r="44" style="fill: var(--icon-accent)"/>
+  </g>
+</svg>

@@ -80,7 +80,7 @@ struct SelectionBar: View {
             if let errorMessage { ErrorNote(message: errorMessage) }
             HStack(spacing: 10) {
                 Text(count == 0 ? "Tap photos and videos to pick them." : "\(plural(count, "item")) picked")
-                    .font(.subheadline.weight(.medium))
+                    .font(.brand(.subheadline, weight: .medium))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.updatesFrequently)
                 if count > 0 {
@@ -93,16 +93,18 @@ struct SelectionBar: View {
                         } label: {
                             Image(systemName: "trash")
                         }
+                        .buttonStyle(StickerButtonStyle(.danger, wide: false))
                         .accessibilityLabel("Delete")
                     }
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(StickerButtonStyle(wide: false))
             .disabled(busy)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Theme.surface.ignoresSafeArea(edges: .bottom))
+        .background(Theme.page.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Theme.ink.frame(height: Theme.line) }
         .confirmationDialog(
             "Delete \(plural(count, "item")) from the library for everyone? This cannot be undone.",
             isPresented: $confirmingDelete,
@@ -165,7 +167,7 @@ private struct SelectionTagsSheet: View {
     var body: some View {
         let count = selection.items.count
         NavigationStack {
-            Form {
+            PaperForm {
                 if let errorMessage {
                     Section { ErrorNote(message: errorMessage).listRowInsets(EdgeInsets()) }
                 }
@@ -179,7 +181,7 @@ private struct SelectionTagsSheet: View {
                             .disabled(busy || Tags.normalize(text).isEmpty)
                     }
                     ForEach(suggestions) { tag in
-                        Button(tag.name) { add(tag.name) }.foregroundStyle(.secondary)
+                        Button(tag.name) { add(tag.name) }.foregroundStyle(Theme.pencil)
                     }
                 }
                 if !onThem.isEmpty {
@@ -189,12 +191,12 @@ private struct SelectionTagsSheet: View {
                                 Text(entry.tag)
                                 Spacer()
                                 Text(entry.count == count ? "all" : "\(entry.count) of \(count)")
-                                    .font(.footnote.monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                                    .osd(11, relativeTo: .footnote)
+                                    .foregroundStyle(Theme.pencil)
                                 Button {
                                     change(add: [], remove: [entry.tag])
                                 } label: {
-                                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.pencil)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Take “\(entry.tag)” off all of them")
@@ -210,6 +212,7 @@ private struct SelectionTagsSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 
@@ -257,7 +260,7 @@ private struct SelectionDatesSheet: View {
         let typedDate = date.trimmingCharacters(in: .whitespaces)
         let typedEvent = event.trimmingCharacters(in: .whitespaces)
         NavigationStack {
-            Form {
+            PaperForm {
                 if let errorMessage {
                     Section { ErrorNote(message: errorMessage).listRowInsets(EdgeInsets()) }
                 }
@@ -281,7 +284,7 @@ private struct SelectionDatesSheet: View {
                 Section("Event") {
                     TextField("Event", text: $event)
                     ForEach(suggestions) { suggestion in
-                        Button(suggestion.name) { event = suggestion.name }.foregroundStyle(.secondary)
+                        Button(suggestion.name) { event = suggestion.name }.foregroundStyle(Theme.pencil)
                     }
                     Button(typedEvent.isEmpty ? "Take them out of their event" : "File them under this event") {
                         apply(
@@ -298,6 +301,7 @@ private struct SelectionDatesSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 

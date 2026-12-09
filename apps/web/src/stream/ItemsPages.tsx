@@ -70,12 +70,12 @@ export function ItemsView({ title, subtitle, back = { to: '/', label: 'Back to a
     <Page>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Link to={back.to} aria-label={back.label} className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
+          <Link to={back.to} aria-label={back.label} className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-label/40">
             <BackIcon />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-2xl font-semibold sm:text-3xl">{title}</h1>
-            {subtitle && <p className="text-sm text-stone-400">{subtitle}</p>}
+            <h1 className="truncate font-display text-3xl font-bold tracking-wide uppercase sm:text-4xl">{title}</h1>
+            {subtitle && <p className="text-sm text-pencil">{subtitle}</p>}
           </div>
         </div>
         {items !== null && items.length > 0 && (
@@ -90,9 +90,9 @@ export function ItemsView({ title, subtitle, back = { to: '/', label: 'Back to a
       {items === null ? (
         <Spinner />
       ) : items.length === 0 ? (
-        <div className="py-20 text-center text-stone-400">{empty}</div>
+        <div className="py-20 text-center text-pencil">{empty}</div>
       ) : filter !== 'all' && sections.length === 0 ? (
-        <p className="py-20 text-center text-stone-400">{NONE_OF_KIND[filter]}</p>
+        <p className="py-20 text-center text-pencil">{NONE_OF_KIND[filter]}</p>
       ) : (
         <Grid
           sections={sections}

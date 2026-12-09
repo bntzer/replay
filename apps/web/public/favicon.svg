@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0c0a09" />
-  <path d="M12 9.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 12 9.5Z" fill="#fbbf24" />
+  <!-- Kodachrome: a cassette window on a mustard sticker with an ink border, and a red play mark. Scaled from docs/brand/02-kodachrome/icon.svg. -->
+  <rect width="32" height="32" rx="7" fill="#f4ecd8" />
+  <rect x="3.5" y="6" width="25" height="20" rx="2.5" fill="#e0a526" stroke="#1f1a17" stroke-width="1.5" />
+  <rect x="6.5" y="9" width="19" height="9.5" rx="1.5" fill="#fbf6e9" stroke="#1f1a17" stroke-width="1.25" />
+  <rect x="11" y="12.75" width="10" height="2" fill="#1f1a17" opacity="0.85" />
+  <circle cx="11" cy="13.75" r="2.75" fill="#fbf6e9" stroke="#1f1a17" stroke-width="1.25" />
+  <circle cx="21" cy="13.75" r="2.75" fill="#fbf6e9" stroke="#1f1a17" stroke-width="1.25" />
+  <circle cx="11" cy="13.75" r="0.9" fill="none" stroke="#1f1a17" stroke-width="0.8" />
+  <circle cx="21" cy="13.75" r="0.9" fill="none" stroke="#1f1a17" stroke-width="0.8" />
+  <polygon points="14.5,20.25 18.25,22.25 14.5,24.25" fill="#c8321e" stroke="#c8321e" stroke-width="0.75" stroke-linejoin="round" />
+  <rect x="6.5" y="21.75" width="5.5" height="1" rx="0.5" fill="#1f1a17" opacity="0.85" />
+  <rect x="20" y="21.75" width="5.5" height="1" rx="0.5" fill="#1f1a17" opacity="0.85" />
 </svg>

@@ -61,20 +61,20 @@ struct FaceLayer: View {
         return Button {
             onFace(face)
         } label: {
-            RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 2, dash: name == nil ? [5, 4] : []))
-                .shadow(color: .black.opacity(0.5), radius: 1)
+            RoundedRectangle(cornerRadius: 3)
+                .strokeBorder(name == nil ? Theme.paper : Theme.label, style: StrokeStyle(lineWidth: 2, dash: name == nil ? [5, 4] : []))
+                .background(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.ink.opacity(0.6), lineWidth: 4))
                 .contentShape(Rectangle())
                 .frame(width: max(frame.width, 24), height: max(frame.height, 24))
                 .overlay(alignment: .bottom) {
                     Text((name ?? "Who is this?") + (unsure ? "?" : ""))
-                        .font(.caption.weight(.medium))
+                        .font(.brand(.caption, weight: .semibold))
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 4))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.ink)
+                        .sticker(cornerRadius: 3, fill: name == nil ? Theme.paper : Theme.label, shadow: 1.5)
                         .offset(y: 22)
                 }
         }
@@ -97,9 +97,9 @@ struct FaceLayer: View {
             .overlay(alignment: .topLeading) {
                 if let dragged {
                     let frame = onScreen(dragged, in: photo)
-                    RoundedRectangle(cornerRadius: 6)
+                    RoundedRectangle(cornerRadius: 3)
                         .strokeBorder(Theme.accent, lineWidth: 2)
-                        .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+                        .background(Theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 3))
                         .frame(width: frame.width, height: frame.height)
                         .offset(x: frame.minX, y: frame.minY)
                 }

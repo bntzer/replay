@@ -28,6 +28,32 @@ struct ReplayApp: App {
         _ = UploadQueue.shared
         // Thumbnails are kept between visits, up to a limit.
         Task.detached(priority: .utility) { ImageStore.shared.trim() }
+        Self.styleNavigationBars()
+    }
+
+    /// Paper navigation bars with an ink rule under them and condensed titles, as on the web.
+    private static func styleNavigationBars() {
+        let ink = UIColor(Theme.ink)
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = UIColor(Theme.paper)
+        bar.shadowColor = ink
+        if let title = UIFont(name: "BarlowCondensed-Bold", size: 19) {
+            bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: title), .foregroundColor: ink]
+        }
+        if let large = UIFont(name: "BarlowCondensed-Bold", size: 36) {
+            bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large), .foregroundColor: ink]
+        }
+        let item = UIBarButtonItemAppearance()
+        if let button = UIFont(name: "Barlow-Medium", size: 17) {
+            item.normal.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .body).scaledFont(for: button)]
+        }
+        bar.buttonAppearance = item
+        bar.doneButtonAppearance = item
+        let appearance = UINavigationBar.appearance()
+        appearance.standardAppearance = bar
+        appearance.scrollEdgeAppearance = bar
+        appearance.compactAppearance = bar
     }
 
     var body: some Scene {
@@ -35,7 +61,8 @@ struct ReplayApp: App {
             RootView()
                 .environment(auth)
                 .tint(Theme.accent)
-                .preferredColorScheme(.dark)
+                .font(.brand(.body))
+                .preferredColorScheme(.light)
         }
     }
 }
@@ -68,7 +95,7 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.paper.ignoresSafeArea())
         // Runs again whenever this view comes back, as it does after full-screen video,
         // so it must leave a library that already belongs to this account alone.
         .onChange(of: memberKey, initial: true) {

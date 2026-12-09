@@ -19,7 +19,7 @@ struct PeopleScreen: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if all.isEmpty {
                 Text("Nobody yet. Faces are found as photos and videos are added, and grouped into people overnight.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.pencil)
                     .multilineTextAlignment(.center)
                     .padding(40)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -36,11 +36,12 @@ struct PeopleScreen: View {
                         if !unnamed.isEmpty {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Not named yet")
-                                    .font(.system(.title3, design: .serif).weight(.semibold))
+                                    .displayType(.title2)
+                                    .foregroundStyle(Theme.ink)
                                     .accessibilityAddTraits(.isHeader)
                                 Text("Faces that look like one person. Give them a name and every photo of them can be found.")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                                    .font(.brand(.footnote))
+                                    .foregroundStyle(Theme.pencil)
                             }
                             LazyVGrid(columns: columns, spacing: 20) {
                                 ForEach(unnamed) { PersonTile(person: $0) }
@@ -51,14 +52,13 @@ struct PeopleScreen: View {
                 }
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.paper.ignoresSafeArea())
         .navigationTitle("People")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.background, for: .navigationBar)
         .toolbar {
             if hiddenCount > 0 {
                 Button(showHidden ? "Leave out hidden" : "Show \(hiddenCount) hidden") { showHidden.toggle() }
-                    .font(.subheadline)
+                    .font(.brand(.subheadline))
             }
         }
     }
@@ -70,13 +70,19 @@ private struct PersonTile: View {
 
     var body: some View {
         NavigationLink(value: Route.person(person.id)) {
-            VStack(spacing: 6) {
-                library.faceImage(person.coverFaceID).aspectRatio(1, contentMode: .fit)
+            VStack(spacing: 8) {
+                library.faceImage(person.coverFaceID)
+                    .aspectRatio(1, contentMode: .fit)
+                    .background(RoundedRectangle(cornerRadius: 3).fill(Theme.ink).offset(x: 2, y: 2))
                 Text(person.name.isEmpty ? "Add a name" : person.name)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(person.name.isEmpty ? .secondary : .primary)
+                    .font(.brand(.subheadline, weight: .semibold))
+                    .foregroundStyle(person.name.isEmpty ? Theme.pencil : Theme.ink)
                     .lineLimit(1)
-                Text(plural(person.count, "photo")).font(.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .sticker(cornerRadius: 3, fill: person.name.isEmpty ? Theme.page : Theme.label, shadow: 1.5)
+                    .rotationEffect(.degrees(-1))
+                Text(plural(person.count, "photo")).osd(10).foregroundStyle(Theme.pencil)
             }
         }
         .buttonStyle(.plain)

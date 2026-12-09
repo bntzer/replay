@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon" style="--icon-bg:#f4ecd8; --icon-fg:#1f1a17; --icon-accent:#c8321e; --icon-label:#e0a526; --icon-paper:#fbf6e9">
+  <!-- Kodachrome: a cassette window on a mustard sticker with an ink border; the play triangle sits on the label like a printed mark. -->
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg>

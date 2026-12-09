@@ -55,8 +55,8 @@ function GroupCard({ group, items, onOpen, onDone }: { group: Group; items: Item
   };
 
   return (
-    <li className="rounded-xl bg-stone-900/60 p-4">
-      <p className="pb-3 text-sm text-stone-300">
+    <li className="rounded-md border-[1.5px] border-ink bg-page p-4 shadow-hard">
+      <p className="pb-3 text-sm text-pencil">
         {group.reason === 'copy' ? 'Copies of one picture' : 'Taken moments apart'} · {items.length} · tick the ones to keep
       </p>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
@@ -70,7 +70,7 @@ function GroupCard({ group, items, onOpen, onDone }: { group: Group; items: Item
               badge={item.id === group.keeper ? 'Best' : undefined}
               label={`${keep.has(item.id) ? 'Keeping' : 'Deleting'} ${formatTakenDate(item)}`}
             />
-            <p className="truncate pt-1 text-[11px] text-stone-500 tabular-nums">
+            <p className="truncate pt-1 font-mono text-[10px] font-bold tracking-wider text-pencil uppercase tabular-nums">
               {item.width}×{item.height} · {formatBytes(item.original.bytes)}
             </p>
           </li>
@@ -99,7 +99,7 @@ export function DuplicateQueue({ onOpen, onDone, onItems }: { onOpen: (itemId: s
   useEffect(() => onItems(items ?? []), [items, onItems]);
 
   if (groups === null || (groups.length > 0 && items === null)) return <Spinner />;
-  if (groups.length === 0) return <p className="py-16 text-center text-stone-400">No duplicates to look at.</p>;
+  if (groups.length === 0) return <p className="py-16 text-center text-pencil">No duplicates to look at.</p>;
   return (
     <ul className="space-y-4">
       {groups.map((group) => {

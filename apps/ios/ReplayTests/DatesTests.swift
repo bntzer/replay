@@ -31,6 +31,15 @@ final class DatesTests: XCTestCase {
         XCTAssertNil(Dates.makeDecade(1994))
     }
 
+    func testFormatsTheShortTileDate() {
+        XCTAssertEqual(Dates.formatOSD(date("2019-10-17T13:26:42", .day), locale: english), "Oct 17 2019")
+        XCTAssertEqual(Dates.formatOSD(date("1994-12-25T23:59:59", .day), locale: english), "Dec 25 1994")
+        XCTAssertEqual(Dates.formatOSD(date("1994-06-01T00:00:00", .month), locale: english), "Jun 1994")
+        XCTAssertEqual(Dates.formatOSD(date("1994-01-01T00:00:00", .year), locale: english), "1994")
+        XCTAssertEqual(Dates.formatOSD(date("1990-01-01T00:00:00", .decade), locale: english), "1990s")
+        XCTAssertEqual(Dates.formatOSD(.undated), "")
+    }
+
     func testFormatsToTheStoredPrecisionWithoutShiftingAcrossTimezones() {
         XCTAssertEqual(Dates.format(date("1994-12-25T23:59:59", .day), locale: english), "December 25, 1994")
         XCTAssertEqual(Dates.format(date("1994-06-01T00:00:00", .month), locale: english), "June 1994")

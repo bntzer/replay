@@ -19,6 +19,9 @@
     "react-router": "^8.5.3"
   },
   "devDependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/chromecast-caf-sender": "^1.0.11",
     "@types/react": "^19.3.3",

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A face's own small picture, in a circle. Something neutral while there is none to show.
+/// A face's own small picture, square like a passport photo. Something neutral while there is none to show.
 /// Takes the library and token rather than reading them from the environment, so it can sit in the grid's header.
 struct FaceImage: View {
     let faceID: String?
@@ -10,15 +10,17 @@ struct FaceImage: View {
     @State private var image: UIImage?
 
     var body: some View {
-        Theme.field
+        let shape = RoundedRectangle(cornerRadius: 3)
+        Theme.page
             .overlay {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Image(systemName: "person.fill").font(.title3).foregroundStyle(.secondary)
+                    Image(systemName: "person.fill").font(.title3).foregroundStyle(Theme.pencil)
                 }
             }
-            .clipShape(Circle())
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Theme.ink, lineWidth: Theme.line))
             .accessibilityHidden(true)
             .task(id: "\(faceID ?? "")|\(session != nil)") {
                 guard let faceID else {
@@ -77,8 +79,7 @@ struct NameField: View {
                     .modifier(FieldStyle())
                     .disabled(busy)
                 Button(busy ? "Saving…" : submitLabel, action: submit)
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(.black)
+                    .buttonStyle(StickerButtonStyle(.primary, wide: false))
                     .disabled(busy || typed.isEmpty)
             }
             let matches = Array(People.search(named, query: text).prefix(5))
@@ -86,11 +87,7 @@ struct NameField: View {
                 WrappingLayout(spacing: 6) {
                     ForEach(matches) { person in
                         Button(person.name) { pick(.person(id: person.id, name: person.name)) }
-                            .font(.subheadline)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Theme.field, in: Capsule())
-                            .buttonStyle(.plain)
+                            .buttonStyle(ChipButtonStyle())
                             .disabled(busy)
                     }
                 }
@@ -132,7 +129,7 @@ struct UndoNote: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(failure ?? done.message)
-                .font(.subheadline)
+                .font(.brand(.subheadline))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if done.editIDs.isEmpty {
                 Button("OK", action: onClose)
@@ -146,8 +143,8 @@ struct UndoNote: View {
         .padding(.leading, 16)
         .padding(.trailing, 12)
         .padding(.vertical, 12)
-        .background(Theme.field, in: RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.4), radius: 12)
+        .foregroundStyle(Theme.ink)
+        .panel()
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .frame(maxWidth: 560)
@@ -198,25 +195,25 @@ struct FaceSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 14) {
                         library.faceImage(face.id).frame(width: 64, height: 64)
-                        summary.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+                        summary.font(.brand(.subheadline)).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if let group {
                         Button("Not the same person as the others") {
                             act("Taken out of the group.") { try await library.rejectFaces([face.id], from: group, message: $0) }
                         }
-                        .buttonStyle(WideButtonStyle())
+                        .buttonStyle(StickerButtonStyle())
                     } else if let personID = face.personID {
                         HStack(spacing: 10) {
                             if face.isUnsure {
                                 Button("Yes, it is \(name)") {
                                     act("Confirmed \(name).") { try await library.confirmFaces([face.id], of: personID, message: $0) }
                                 }
-                                .buttonStyle(WideButtonStyle(prominent: true))
+                                .buttonStyle(StickerButtonStyle(.primary))
                             }
                             Button("Not \(name)") {
                                 act("Taken off \(name).") { try await library.rejectFaces([face.id], from: personID, message: $0) }
                             }
-                            .buttonStyle(WideButtonStyle())
+                            .buttonStyle(StickerButtonStyle())
                         }
                     }
                     NameField(
@@ -228,8 +225,8 @@ struct FaceSheet: View {
                     Button("Not a face (a statue, a poster, a picture on a screen)") {
                         act("Marked as not a face.") { _ in try await library.ignoreFace(face.id) }
                     }
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.brand(.footnote))
+                    .foregroundStyle(Theme.pencil)
                     if let errorMessage { ErrorNote(message: errorMessage) }
                 }
                 .padding(20)
@@ -241,21 +238,22 @@ struct FaceSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 
     @ViewBuilder private var summary: some View {
         if face.personID == nil {
-            Text("Nobody has said who this is.").foregroundStyle(.secondary)
+            Text("Nobody has said who this is.").foregroundStyle(Theme.pencil)
         } else if let group {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Nobody has named this person yet.").foregroundStyle(.secondary)
+                Text("Nobody has named this person yet.").foregroundStyle(Theme.pencil)
                 Button(person.map { "See all \($0.count.formatted()) photos" } ?? "See the others") { open(group) }
             }
         } else if let personID = face.personID {
             HStack(spacing: 0) {
                 Button(name) { open(personID) }.fontWeight(.medium)
-                if face.isUnsure { Text(", by the look of it.").foregroundStyle(.secondary) }
+                if face.isUnsure { Text(", by the look of it.").foregroundStyle(Theme.pencil) }
             }
         }
     }
@@ -313,7 +311,7 @@ struct MarkSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Text(prompt).font(.subheadline).foregroundStyle(.secondary)
+                Text(prompt).font(.brand(.subheadline)).foregroundStyle(Theme.pencil)
                 NameField(onPick: pick)
                 if let errorMessage { ErrorNote(message: errorMessage) }
                 Spacer(minLength: 0)
@@ -325,6 +323,7 @@ struct MarkSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium])
     }
 

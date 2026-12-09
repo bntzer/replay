@@ -52,7 +52,7 @@ export function EmailLinkPage() {
           {/* The link was opened on a different device than the one that asked for it. */}
           {!remembered && (
             <form onSubmit={submit} className="space-y-3">
-              <p className="text-sm text-stone-400">Confirm the email address this link was sent to.</p>
+              <p className="text-sm text-pencil">Confirm the email address this link was sent to.</p>
               <Input
                 type="email"
                 required
@@ -68,7 +68,7 @@ export function EmailLinkPage() {
           )}
           {error && <ErrorNote>{error}</ErrorNote>}
           <p className="text-center text-sm">
-            <Link to="/" className="text-amber-400 hover:underline">
+            <Link to="/" className="text-accent hover:underline">
               Back to sign-in
             </Link>
           </p>

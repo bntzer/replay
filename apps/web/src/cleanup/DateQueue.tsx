@@ -29,21 +29,21 @@ function DateRow({ item, onOpen, onDone }: { item: Item; onOpen: () => void; onD
 
   return (
     <li className="flex flex-wrap items-center gap-4 py-3">
-      <button type="button" onClick={onOpen} aria-label="Open it" className="size-20 shrink-0 overflow-hidden rounded-lg bg-stone-900">
+      <button type="button" onClick={onOpen} aria-label="Open it" className="size-20 shrink-0 overflow-hidden rounded border-[1.5px] border-ink bg-page shadow-hard-sm">
         {mediaToken && <img src={thumbUrl(mediaToken, libraryId, item.id)} crossOrigin="anonymous" alt="" className="size-full object-cover" />}
       </button>
       <div className="min-w-0 flex-1 text-sm">
-        <p className="text-stone-200">
+        <p className="text-ink">
           {item.takenAt ? `Dated ${formatTakenDate(item)}` : 'Undated'}
           {suggested && (
             <>
               {' '}
-              → <span className="font-medium text-amber-300">{suggested}</span>
+              → <span className="font-medium text-accent">{suggested}</span>
             </>
           )}
         </p>
-        {suggestion && <p className="text-stone-400">{suggestion.reason}.</p>}
-        {!suggestion && <p className="text-stone-400">The faces in it do not fit its date.</p>}
+        {suggestion && <p className="text-pencil">{suggestion.reason}.</p>}
+        {!suggestion && <p className="text-pencil">The faces in it do not fit its date.</p>}
         {error && <ErrorNote>{error}</ErrorNote>}
       </div>
       <div className="flex gap-2">
@@ -66,11 +66,11 @@ export function DateQueue({ onOpen, onDone, onItems }: { onOpen: (itemId: string
   const items = useFlagged(libraryId, 'dateSuspect', 60);
   useEffect(() => onItems(items ?? []), [items, onItems]);
   if (items === null) return <Spinner />;
-  if (items.length === 0) return <p className="py-16 text-center text-stone-400">No dates to check.</p>;
+  if (items.length === 0) return <p className="py-16 text-center text-pencil">No dates to check.</p>;
   return (
     <div>
-      <p className="pb-2 text-sm text-stone-400">Worked out from when the same people look the same age in dated photos.</p>
-      <ul className="divide-y divide-stone-800">
+      <p className="pb-2 text-sm text-pencil">Worked out from when the same people look the same age in dated photos.</p>
+      <ul className="divide-y divide-ink/20">
         {items.map((item) => (
           <DateRow key={item.id} item={item} onOpen={() => onOpen(item.id)} onDone={onDone} />
         ))}

@@ -107,9 +107,9 @@ export function SelectionBar({ selection }: { selection: Selection }) {
   if (!selection.active) return null;
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-stone-900/95 backdrop-blur">
+      <div className="fixed inset-x-0 top-0 z-50 border-b-[1.5px] border-ink bg-page">
         <div className="mx-auto flex max-w-[120rem] flex-wrap items-center gap-2 px-4 py-3">
-          <button type="button" onClick={selection.stop} aria-label="Stop picking" className="-ml-2 flex size-10 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
+          <button type="button" onClick={selection.stop} aria-label="Stop picking" className="-ml-2 flex size-10 items-center justify-center rounded-md text-ink hover:bg-label/40">
             <CloseIcon />
           </button>
           <p className="mr-auto text-sm font-medium" aria-live="polite">
@@ -141,7 +141,7 @@ export function SelectionBar({ selection }: { selection: Selection }) {
             {panel === 'tags' ? <TagsPanel selection={selection} busy={busy} run={run} /> : <DatesPanel selection={selection} busy={busy} run={run} />}
           </div>
         )}
-        {error && <p className="mx-auto max-w-[120rem] px-4 pb-3 text-sm text-red-300">{error}</p>}
+        {error && <p className="mx-auto max-w-[120rem] px-4 pb-3 text-sm text-danger">{error}</p>}
       </div>
       <UndoBar done={done} onClose={closeDone} />
     </>
@@ -198,15 +198,15 @@ function TagsPanel({ selection, busy, run }: PanelProps) {
       {onThem.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Tags on the picked items">
           {onThem.map(([tag, n]) => (
-            <li key={tag} className="flex items-center gap-1 rounded-full bg-stone-800 py-1 pr-1 pl-3 text-sm">
+            <li key={tag} className="flex items-center gap-1 rounded border-[1.5px] border-ink bg-label py-0.5 pr-1 pl-2.5 text-sm font-medium shadow-hard-sm">
               {tag}
-              <span className="text-xs text-stone-500 tabular-nums">{n === count ? 'all' : `${n} of ${count}`}</span>
+              <span className="font-mono text-[10px] text-ink/70 tabular-nums">{n === count ? 'all' : `${n} of ${count}`}</span>
               <button
                 type="button"
                 onClick={() => void change([], [tag])}
                 disabled={busy}
                 aria-label={`Take “${tag}” off all of them`}
-                className="flex size-6 items-center justify-center rounded-full text-stone-400 hover:bg-stone-700 hover:text-stone-100"
+                className="flex size-6 items-center justify-center rounded-full text-ink hover:bg-ink/15"
               >
                 <CloseIcon className="size-3.5" />
               </button>

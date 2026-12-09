@@ -47,17 +47,17 @@ export function AddButton() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="upload-tip-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center"
         >
-          <div className="w-full max-w-sm rounded-2xl bg-stone-900 p-5">
-            <h2 id="upload-tip-title" className="font-medium">
+          <div className="w-full max-w-sm rounded-md border-[1.5px] border-ink bg-page p-5 shadow-hard">
+            <h2 id="upload-tip-title" className="font-display text-xl font-bold tracking-wide uppercase">
               One thing before you choose
             </h2>
-            <p className="mt-2 text-sm text-stone-300">
+            <p className="mt-2 text-sm text-pencil">
               An iPhone sends a smaller copy of each photo unless told otherwise. To send the real thing, tap{' '}
               <strong>Options</strong> at the bottom of the photo picker and choose <strong>Current</strong> under Format.
             </p>
-            <p className="mt-2 text-sm text-stone-400">The moving part of a Live Photo cannot be sent from the phone's browser, only the still.</p>
+            <p className="mt-2 text-sm text-pencil">The moving part of a Live Photo cannot be sent from the phone's browser, only the still.</p>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setShowTip(false)}>
                 Cancel

@@ -8,7 +8,7 @@ import { useVideoAppearances } from '../data/faces.ts';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { db } from '../firebase.ts';
 import { ItemsView } from '../stream/ItemsPages.tsx';
-import { Button, ErrorNote, Input } from '../ui.tsx';
+import { Button, ErrorNote, Input, STICKER } from '../ui.tsx';
 import { FaceImage } from './FaceImage.tsx';
 import { NameField, type Who } from './NameField.tsx';
 import { UndoBar, type Done } from './UndoBar.tsx';
@@ -77,22 +77,22 @@ function EditPerson({ personId, person, onDone, onCancel }: { personId: string; 
   };
 
   return (
-    <form onSubmit={save} className="mt-4 max-w-xl space-y-3 rounded-xl bg-stone-900 p-4">
+    <form onSubmit={save} className="mt-4 max-w-xl space-y-3 rounded-md border-[1.5px] border-ink bg-page p-4 shadow-hard">
       <label className="block text-sm">
-        <span className="mb-1 block text-stone-400">Name</span>
+        <span className="mb-1 block text-pencil">Name</span>
         <Input value={name} maxLength={PERSON_NAME_MAX_LENGTH} onChange={(e) => setName(e.target.value)} placeholder="Who is this?" />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-stone-400">Other names, with commas between</span>
+        <span className="mb-1 block text-pencil">Other names, with commas between</span>
         <Input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="Nana, Grandma" />
       </label>
-      <p className="-mt-2 text-xs text-stone-500">Search finds them by any of these. Up to {ALIASES_MAX}.</p>
+      <p className="-mt-2 text-xs text-pencil">Search finds them by any of these. Up to {ALIASES_MAX}.</p>
       <label className="block text-sm">
-        <span className="mb-1 block text-stone-400">Year born</span>
+        <span className="mb-1 block text-pencil">Year born</span>
         <Input value={born} inputMode="numeric" maxLength={4} onChange={(e) => setBorn(e.target.value.replace(/\D/g, ''))} placeholder="1980" className="max-w-32" />
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-4 accent-amber-400" />
+        <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-4 accent-accent" />
         Hide from the list of people (for strangers in the background)
       </label>
       {error && <ErrorNote>{error}</ErrorNote>}
@@ -169,9 +169,9 @@ export function PersonPage() {
   const extra = person && (
     <div className="pt-4">
       <div className="flex flex-wrap items-center gap-4">
-        <FaceImage faceId={person.coverFaceId} alt={label} className="size-20 shrink-0 rounded-full" />
+        <FaceImage faceId={person.coverFaceId} alt={label} className="size-20 shrink-0 rounded border-[1.5px] border-ink shadow-hard-sm" />
         <div className="flex flex-wrap gap-2">
-          <Link to={`/people/${id}/review`} className="rounded-lg bg-stone-800 px-4 py-2.5 text-sm font-medium hover:bg-stone-700">
+          <Link to={`/people/${id}/review`} className={`${STICKER} rounded-md bg-page px-4 py-2.5 text-sm font-medium hover:bg-label/40`}>
             Check {name ? `${name}’s` : 'these'} faces
           </Link>
           <Button onClick={() => setPanel(panel === 'edit' ? null : 'edit')} aria-expanded={panel === 'edit'}>
@@ -185,14 +185,14 @@ export function PersonPage() {
         </div>
       </div>
       {!name && (
-        <div className="mt-4 max-w-xl rounded-xl bg-stone-900 p-4">
-          <p className="mb-3 text-sm text-stone-300">Who is this? Type a new name, or choose someone already here to put these faces with them.</p>
+        <div className="mt-4 max-w-xl rounded-md border-[1.5px] border-ink bg-page p-4 shadow-hard">
+          <p className="mb-3 text-sm text-pencil">Who is this? Type a new name, or choose someone already here to put these faces with them.</p>
           <NameField onPick={nameGroup} exclude={id} />
         </div>
       )}
       {panel === 'merge' && (
-        <div className="mt-4 max-w-xl rounded-xl bg-stone-900 p-4">
-          <p className="mb-3 text-sm text-stone-300">
+        <div className="mt-4 max-w-xl rounded-md border-[1.5px] border-ink bg-page p-4 shadow-hard">
+          <p className="mb-3 text-sm text-pencil">
             Merge {label} into someone else, when they are the same person. Their faces move across and {label} goes. It can be undone.
           </p>
           <NameField onPick={mergeInto} exclude={id} placeholder="Merge into…" submitLabel="Merge" />

@@ -3,11 +3,11 @@ import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { AddButton } from '../upload/AddButton.tsx';
-import { HeartIcon, PeopleIcon, SearchIcon, SettingsIcon, Wordmark } from '../ui.tsx';
+import { HeartIcon, INPUT_CLASS, Panel, PeopleIcon, SearchIcon, SettingsIcon, Wordmark } from '../ui.tsx';
 
 const ICON_LINK =
-  'flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 transition hover:bg-stone-800 hover:text-stone-100 ' +
-  'focus-visible:outline-2 focus-visible:outline-amber-400 aria-[current=page]:text-amber-400';
+  'flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-label/40 ' +
+  'focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:text-accent';
 
 /** The bar across the top of every page behind the member gate. */
 export function Header() {
@@ -44,20 +44,20 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 flex h-16 items-center gap-2 bg-stone-950/90 px-4 backdrop-blur sm:gap-3">
-      <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-amber-400" aria-label="Replay, all photos and videos">
+    <header className="sticky top-0 z-30 -mx-4 flex h-16 items-center gap-2 border-b-[1.5px] border-ink bg-paper px-4 sm:gap-3">
+      <Link to="/" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent" aria-label="Replay, all photos and videos">
         <Wordmark className="text-2xl" />
       </Link>
 
       <label className="relative ml-1 min-w-0 flex-1 sm:ml-4 sm:max-w-md">
         <span className="sr-only">Search</span>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-500" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-pencil" />
         <input
           type="search"
           value={text}
           onChange={(event) => search(event.target.value)}
           placeholder="Search people, places, things, dates"
-          className="w-full rounded-lg border border-transparent bg-stone-900 py-2 pr-3 pl-9 text-sm text-stone-100 placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
+          className={`${INPUT_CLASS} py-2 pl-9`}
         />
       </label>
 
@@ -81,10 +81,11 @@ export function Header() {
             <SettingsIcon />
           </button>
           {menuOpen && (
-            <div role="menu" className="absolute top-12 right-0 w-64 overflow-hidden rounded-xl bg-stone-900 py-1 text-sm shadow-2xl ring-1 ring-white/10">
-              <div className="border-b border-stone-800 px-4 py-3">
-                <p className="truncate font-medium">{library?.name ?? 'Library'}</p>
-                <p className="truncate text-xs text-stone-400">{user.email ?? user.displayName}</p>
+            <Panel className="absolute top-12 right-0 w-64 overflow-hidden py-1 text-sm">
+              <div role="menu">
+              <div className="border-b-[1.5px] border-ink px-4 py-3">
+                <p className="truncate font-display text-lg font-bold tracking-wide uppercase">{library?.name ?? 'Library'}</p>
+                <p className="truncate font-mono text-[11px] text-pencil">{user.email ?? user.displayName}</p>
               </div>
               {libraries
                 .filter((choice) => choice.id !== libraryId)
@@ -97,25 +98,26 @@ export function Header() {
                       setMenuOpen(false);
                       switchLibrary(choice.id);
                     }}
-                    className="block w-full truncate px-4 py-2.5 text-left hover:bg-stone-800"
+                    className="block w-full truncate px-4 py-2.5 text-left hover:bg-label/40"
                   >
                     Switch to {choice.name}
                   </button>
                 ))}
               {isAdmin && (
                 <>
-                  <Link to="/cleanup" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-stone-800">
+                  <Link to="/cleanup" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-label/40">
                     Tidy up
                   </Link>
-                  <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-stone-800">
+                  <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)} className="block px-4 py-2.5 hover:bg-label/40">
                     Manage the library
                   </Link>
                 </>
               )}
-              <button type="button" role="menuitem" onClick={signOut} className="block w-full px-4 py-2.5 text-left hover:bg-stone-800">
+              <button type="button" role="menuitem" onClick={signOut} className="block w-full px-4 py-2.5 text-left hover:bg-label/40">
                 Sign out
               </button>
-            </div>
+              </div>
+            </Panel>
           )}
         </div>
       </div>

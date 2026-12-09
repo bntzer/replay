@@ -36,14 +36,14 @@ export function UndoBar({ done, onClose }: { done: Done | null; onClose: () => v
 
   return (
     <div role="status" className="fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
-      <div className="flex max-w-lg items-center gap-4 rounded-xl bg-stone-800 py-2.5 pr-2 pl-4 text-sm shadow-2xl ring-1 ring-white/10">
+      <div className="flex max-w-lg items-center gap-4 rounded-md bg-page py-2.5 pr-2 pl-4 text-sm border-[1.5px] border-ink shadow-hard">
         <p className="min-w-0 flex-1">{state === 'shown' || state === 'undoing' ? done.message : state}</p>
         {done.editIds.length > 0 ? (
-          <button type="button" onClick={undo} disabled={state === 'undoing'} className="rounded-lg px-3 py-1.5 font-medium text-amber-300 hover:bg-stone-700 disabled:opacity-50">
+          <button type="button" onClick={undo} disabled={state === 'undoing'} className="rounded-md px-3 py-1.5 font-medium text-accent hover:bg-label/40 disabled:opacity-50">
             {state === 'undoing' ? 'Undoing…' : 'Undo'}
           </button>
         ) : (
-          <button type="button" onClick={onClose} className="rounded-lg px-3 py-1.5 text-stone-300 hover:bg-stone-700">
+          <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-pencil hover:bg-label/40">
             OK
           </button>
         )}

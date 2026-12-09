@@ -38,7 +38,7 @@ struct StreamScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .background(Theme.background.ignoresSafeArea())
+                .background(Theme.paper.ignoresSafeArea())
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) { Wordmark(size: 24).fixedSize() }.withoutSharedBackground()
@@ -59,7 +59,6 @@ struct StreamScreen: View {
                         }
                     }
                 }
-                .toolbarBackground(Theme.background, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .event(let name): EventScreen(name: name, onRoute: go)
@@ -133,7 +132,7 @@ struct StreamScreen: View {
                 stream(sections)
                 if !query.isEmpty {
                     SearchResults(query: query, onDate: jump, onRoute: go, onQuery: { search = $0 })
-                        .background(Theme.background)
+                        .background(Theme.paper)
                 }
             }
         }
@@ -167,7 +166,7 @@ struct StreamScreen: View {
             .ignoresSafeArea()
 
             if filter != .all, sections.isEmpty {
-                Text(filter.noneMessage).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                Text(filter.noneMessage).foregroundStyle(Theme.pencil).frame(maxWidth: .infinity)
             }
             if showsRail {
                 // At the very top, above the first month, the first year is the one in view.

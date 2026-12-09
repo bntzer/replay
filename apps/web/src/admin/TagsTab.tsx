@@ -57,26 +57,26 @@ export function TagsTab() {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <p className="max-w-2xl text-sm text-stone-400">
+        <p className="max-w-2xl text-sm text-pencil">
           Tags come from the analysis and from what people add. Renaming a tag to one that already exists merges the two. Blocking a tag takes it off everything the
           analysis put it on and stops it being suggested; tags people added by hand stay.
         </p>
         <Input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Find a tag" aria-label="Find a tag" className="max-w-sm" />
         {error && <ErrorNote>{error}</ErrorNote>}
         {shown.length === 0 ? (
-          <p className="py-8 text-sm text-stone-500">{tags.length === 0 ? 'No tags yet. They appear as photos are analysed.' : 'No tags match that.'}</p>
+          <p className="py-8 text-sm text-pencil">{tags.length === 0 ? 'No tags yet. They appear as photos are analysed.' : 'No tags match that.'}</p>
         ) : (
-          <ul className="divide-y divide-stone-800 rounded-xl ring-1 ring-stone-800">
+          <ul className="divide-y divide-ink/20 rounded-md border-[1.5px] border-ink">
             {shown.slice(0, 300).map((tag) => (
               <li key={tag.key} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
                 {editing === tag.key ? (
                   <RenameForm tag={tag} busy={busy} onRename={(into) => void rename(tag, into)} onCancel={() => setEditing(null)} />
                 ) : (
                   <>
-                    <Link to={`/?q=${encodeURIComponent(tag.name)}`} className="min-w-0 flex-1 truncate hover:text-amber-300">
+                    <Link to={`/?q=${encodeURIComponent(tag.name)}`} className="min-w-0 flex-1 truncate hover:text-accent">
                       {tag.name}
                     </Link>
-                    <span className="text-sm text-stone-500 tabular-nums">{items(tag.count)}</span>
+                    <span className="text-sm text-pencil tabular-nums">{items(tag.count)}</span>
                     <Button variant="ghost" onClick={() => setEditing(tag.key)} disabled={busy}>
                       Rename
                     </Button>
@@ -89,17 +89,17 @@ export function TagsTab() {
             ))}
           </ul>
         )}
-        {shown.length > 300 && <p className="text-sm text-stone-500">Showing the 300 most used. Find a tag to see the rest.</p>}
+        {shown.length > 300 && <p className="text-sm text-pencil">Showing the 300 most used. Find a tag to see the rest.</p>}
       </section>
 
       {blocked.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-medium">Blocked</h2>
+          <h2 className="font-display text-xl font-bold tracking-wide uppercase">Blocked</h2>
           <ul className="flex flex-wrap gap-2">
             {blocked.map((tag) => (
-              <li key={tag} className="flex items-center gap-2 rounded-full bg-stone-800 py-1 pr-1 pl-3 text-sm">
+              <li key={tag} className="flex items-center gap-2 rounded border-[1.5px] border-ink bg-label py-0.5 pr-1 pl-2.5 text-sm font-medium shadow-hard-sm">
                 {tag}
-                <button type="button" onClick={() => void block(tag, false)} disabled={busy} className="rounded-full px-2 py-0.5 text-xs text-amber-300 hover:bg-stone-700">
+                <button type="button" onClick={() => void block(tag, false)} disabled={busy} className="rounded-xs px-2 py-0.5 text-xs text-ink hover:bg-ink/15">
                   Unblock
                 </button>
               </li>

@@ -36,9 +36,11 @@ function prefersNativeHls(video: HTMLVideoElement): boolean {
 }
 
 const CONTROLLER_STYLE = {
-  '--media-primary-color': '#fafaf9',
-  '--media-secondary-color': 'rgb(12 10 9 / 0.75)',
-  '--media-range-bar-color': '#fbbf24',
+  '--media-primary-color': '#f4ecd8',
+  '--media-secondary-color': 'rgb(31 26 23 / 0.85)',
+  '--media-range-bar-color': '#c8321e',
+  '--media-range-track-background': 'rgb(244 236 216 / 0.25)',
+  '--media-font-family': "'Space Mono', monospace",
   '--media-loading-indicator-icon-height': '64px',
 } as CSSProperties;
 
@@ -222,7 +224,7 @@ export function Player({ video, startAt, captions, ref }: PlayerProps) {
 
   return (
     <div
-      className="relative overflow-hidden bg-black"
+      className="relative overflow-hidden bg-ink"
       // As large as fits: the full width, unless that would make it taller than the space it is in.
       style={{
         aspectRatio: `${video.width} / ${video.height}`,
@@ -263,7 +265,7 @@ export function Player({ video, startAt, captions, ref }: PlayerProps) {
               onClick={startCasting}
               aria-label="Play on a TV"
               title="Play on a TV"
-              className="flex items-center bg-[var(--media-secondary-color)] px-2.5 text-[var(--media-primary-color)] hover:bg-stone-800"
+              className="flex items-center bg-[var(--media-secondary-color)] px-2.5 text-[var(--media-primary-color)] hover:bg-raised"
             >
               <CastIcon className="size-5" />
             </button>
@@ -275,9 +277,9 @@ export function Player({ video, startAt, captions, ref }: PlayerProps) {
       </MediaController>
 
       {casting && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-stone-950/95 p-6 text-center">
-          <CastIcon className="size-10 text-amber-400" />
-          <p className="text-lg font-medium">Playing on {castStatus.deviceName ?? 'your TV'}</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink/95 p-6 text-center">
+          <CastIcon className="size-10 text-label" />
+          <p className="font-display text-xl font-bold tracking-wide text-paper uppercase">Playing on {castStatus.deviceName ?? 'your TV'}</p>
           <div className="flex w-full max-w-md items-center gap-3">
             <Button
               variant="primary"
@@ -297,9 +299,9 @@ export function Player({ video, startAt, captions, ref }: PlayerProps) {
               value={remote.currentTime}
               disabled={!remote.loaded}
               onChange={(event) => remote.seek(Number(event.target.value))}
-              className="w-full accent-amber-400"
+              className="w-full accent-accent"
             />
-            <span className="shrink-0 text-sm text-stone-400 tabular-nums">
+            <span className="shrink-0 font-mono text-[11px] font-bold text-label tabular-nums">
               {formatDuration(remote.currentTime)} / {formatDuration(remote.duration || video.durationSec)}
             </span>
           </div>
@@ -308,8 +310,8 @@ export function Player({ video, startAt, captions, ref }: PlayerProps) {
       )}
 
       {error && (
-        <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-stone-950/95 p-6 text-center">
-          <p className="max-w-sm text-stone-200">{error}</p>
+        <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink/95 p-6 text-center">
+          <p className="max-w-sm text-paper">{error}</p>
           <Button variant="primary" onClick={retry}>
             Try again
           </Button>

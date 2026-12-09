@@ -152,6 +152,22 @@ enum Dates {
         }
     }
 
+    /// "Oct 17 2019", "Oct 2019", "1994", "1990s", or nothing when undated: the short date burned
+    /// into the corner of a tile, the way a camcorder stamped it.
+    static func formatOSD(_ date: TakenDate, locale: Locale = .current) -> String {
+        guard let parts = parts(of: date.takenAt) else { return "" }
+        switch date.datePrecision {
+        case .unknown: return ""
+        case .decade: return "\(parts.year)s"
+        case .year: return String(parts.year)
+        case .month, .day:
+            guard let moment = utc(year: parts.year, month: parts.month, day: parts.day) else { return String(parts.year) }
+            return formatter(date.datePrecision == .day ? "MMMdyyyy" : "MMMyyyy", locale)
+                .string(from: moment)
+                .replacingOccurrences(of: ",", with: "")
+        }
+    }
+
     /// "3:45 PM", or nil when the time of day is not known.
     static func formatTime(_ date: TakenDate, locale: Locale = .current) -> String? {
         guard date.datePrecision == .day, let takenAt = date.takenAt, parts(of: takenAt) != nil,

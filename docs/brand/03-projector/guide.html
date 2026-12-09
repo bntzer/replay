@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Replay brand guide · 03 Projector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/guide.css">
+<style>
+:root {
+  --bg: #0b1020;
+  --surface: #141b2e;
+  --field: #1d2740;
+  --accent: #f5efe0;
+  --accent-deep: #4f9a9e;
+  --text: #eef0f6;
+  --muted: #8d95ab;
+  --danger: #ff7a7a;
+  --on-accent: #111111;
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-accent: 'Bebas Neue', Impact, sans-serif;
+  --wordmark-weight: 400;
+  --wordmark-tracking: 0.12em;
+  --wordmark-transform: uppercase;
+  --wordmark-color: #f5efe0;
+  --radius: 4px;
+  --tile-radius: 2px;
+  --border: none;
+  --shadow: none;
+  --drop: none;
+  --ph: linear-gradient(135deg, color-mix(in srgb, var(--muted) 35%, var(--surface)), color-mix(in srgb, var(--muted) 70%, var(--surface)));
+  --light-bg: #f5f1ea;
+  --dark-bg: #0b1020;
+  --icon-bg:#0b1020; --icon-fg:#f5efe0; --icon-accent:#4f9a9e
+}</style>
+<style>
+/* Projector: letterboxed tiles, filmstrip rail, title-card numerals. */
+:root {
+  --display-tracking: 0.12em;
+  --display-transform: uppercase;
+  --tile-gap: 4px;
+}
+.page-head .section, .section-title, .cover .tagline { font-weight: 400; }
+.section-title { font-size: 26pt; }
+.wordmark:not(.lockup) { position: relative; display: inline-block; }
+.wordmark:not(.lockup)::after { content: ""; position: absolute; left: 0; bottom: -0.08em; width: 60%; height: 0.05em; background: var(--accent-deep); }
+.cover .wordmark:not(.lockup)::after { bottom: -0.05em; }
+.tiles { grid-template-columns: repeat(2, 1fr); }
+.tile { aspect-ratio: 16 / 9; background: var(--surface); }
+.tile .ph { inset: 0 12.5%; }
+.tile .dur { color: var(--accent-deep); background: none; font-weight: 500; }
+.tile.selected { outline-color: var(--accent); }
+.tile .pick { border-color: var(--bg); }
+.year-rail { font-size: 12pt; border-left: 3px dashed color-mix(in srgb, var(--muted) 60%, transparent); padding-left: 0.12in; letter-spacing: 0.06em; }
+.year-rail .y.active { font-size: 16pt; color: var(--accent); font-weight: 400; }
+.btn.prominent { color: #0b1020; }
+.chip.active { color: #0b1020; }
+.scrubber { height: 2px; }
+.scrubber .fill { background: var(--accent-deep); }
+.scrubber .head { background: var(--accent); width: 10px; height: 10px; }
+.continue .thumb::after { background: var(--accent-deep); }
+.upload-row .bar::after { background: var(--accent-deep); }
+.selection-bar .actions { color: var(--accent-deep); }
+.contrast .pass { color: var(--accent-deep); }
+
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="meta"><span>REPLAY BRAND GUIDE</span><span>DIRECTION 03 · PROJECTOR</span></div>
+  <div class="hero">
+    <div class="icon-wrap " style="width:2.6in;height:2.6in"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></div>
+    <div>
+      <div class="number">Cinematic dark</div>
+      <div class="wordmark" style="font-size:64pt;margin:0.1in 0 0.05in">REPLAY</div>
+      <div class="tagline">Lights down. Years up.</div>
+    </div>
+  </div>
+  <div class="meta"><span>Dramatic · Precise · Quiet</span><span>December 2026</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Concept and personality</h2><span class="crumb">Who Replay is in this direction</span></div>
+  <div class="body cols cols-12">
+    <div class="stack">
+      <div>
+        <h3>Three words</h3>
+        <div style="font-family:var(--font-display);font-size:26pt;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none)">Dramatic<br>Precise<br>Quiet</div>
+      </div>
+      <div>
+        <h3>Concept</h3>
+        <p>Projector turns the phone into a small screening room. A deep navy-charcoal replaces warm black, the accent is the warm white of a projector beam, and dusty teal is the only colour. Years are set in tall geometric numerals that behave like title cards. Tiles are letterboxed, the year rail is a filmstrip, and focus states are high-contrast because the room is dark.</p>
+      </div>
+      <div>
+        <h3>Voice</h3>
+        <p class="small" style="color:var(--text)">Title-card brevity. Two or three words where possible: &quot;1994 · Summer&quot;, &quot;Grandpa, 2 min&quot;. Numbers are the headline; words support them.</p>
+      </div>
+    </div>
+    <div class="stack" style="gap:0.12in">
+      <div class="frame wide"><img class="fill" src="images/moodboard.png" alt="Mood board"></div>
+      <div>
+        <h3 style="margin-top:0.08in">Say / avoid</h3>
+        <div class="say-avoid">
+          <div><div class="q say">1994 · SUMMER</div><div class="q say">GRANDPA, 2 MIN</div><div class="q say">REEL EMPTY</div></div>
+          <div><div class="q avoid">Relive your favourite moments</div><div class="q avoid">Tap to explore!</div><div class="q avoid">Hmm, that did not work</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Concept</span><span>02 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">App icon</h2><span class="crumb">Master, iOS variants, clear space</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div style="display:flex;gap:0.3in;align-items:flex-start">
+        <div class="frame" style="width:2.1in;height:2.1in;flex:none;border-radius:22.37%"><img class="fill" src="images/icon-hero.png" alt="Icon hero render"></div>
+        <div>
+          <h3>Concept</h3>
+          <p class="small" style="color:var(--text)">One film frame, lit from below-left by a projector beam. The frame is beam white with two sprocket holes per side; the beam is a soft teal-to-transparent cone. No play triangle; the beam is the verb.</p>
+          <h3 style="margin-top:0.15in">Master</h3>
+          <p class="small">1024 × 1024, no alpha, corners square. iOS applies the squircle mask. Left: generated hero render. Right: the vector master as iOS shows it in light, dark and tinted modes.</p>
+        </div>
+      </div>
+      <div>
+        <h3>Do not</h3>
+        <div class="dont">Do not add a play triangle</div><div class="dont">Do not make the beam yellow</div><div class="dont">Do not show more than one frame</div>
+      </div>
+      <div>
+        <h3>Clear space</h3>
+        <div style="display:flex;gap:0.3in;align-items:center">
+          <div class="clearspace"><div class="icon-wrap " style=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></div><span class="tick" style="top:2px;left:50%;transform:translateX(-50%)">x/8</span><span class="tick" style="left:2px;top:50%;transform:translateY(-50%) rotate(-90deg)">x/8</span></div>
+          <p class="small" style="max-width:2.6in">Keep one eighth of the icon width clear on every side when the symbol sits next to other marks. Minimum rendered size: 29 pt.</p>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>On the home screen</h3>
+      <div class="ios-wall light">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap " style=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="ios-wall dark">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap " style="--icon-bg:#0b1020"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="ios-wall tint">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap tinted" style="--icon-bg:#1a1c24; --icon-fg:#e8e8ec; --icon-accent:#e8e8ec; --icon-label:#9a9ca8; --icon-paper:#1a1c24; --icon-secondary:#9a9ca8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="small" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.2in;font-family:var(--font-mono);font-size:7.5pt">
+        <span>Light: default master</span><span>Dark: background to #0b1020</span><span>Tinted: monochrome, iOS tints it</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>App icon</span><span>03 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Wordmark</h2><span class="crumb">Construction, lockups, minimum size</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div>
+        <h3>Construction</h3>
+        <div class="wordmark" style="font-size:72pt;padding:0.15in 0;border-top:1px dashed var(--muted);border-bottom:1px dashed var(--muted)">REPLAY</div>
+        <p class="small" style="margin-top:0.1in">Bebas Neue, wide tracking, beam white. A single teal 2 px rule sits under the baseline at 60% width, like a title card underline.</p>
+      </div>
+      <div>
+        <h3>Lockups</h3>
+        <div style="display:flex;gap:0.5in;align-items:center">
+          <div class="lockup wordmark" style="font-size:30pt"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></span><span>REPLAY</span></div>
+          <div class="lockup wordmark stacked" style="font-size:20pt"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></span><span>REPLAY</span></div>
+        </div>
+        <p class="small" style="margin-top:0.12in">Horizontal for navigation bars and documents. Stacked for splash and sign-in. The symbol is never used without its circle of clear space.</p>
+      </div>
+      <div>
+        <h3>Minimum size</h3>
+        <div style="display:flex;gap:0.4in;align-items:baseline">
+          <span class="wordmark" style="font-size:16pt">REPLAY</span><span class="small mono">16 pt on screen</span>
+          <span class="wordmark" style="font-size:9pt">REPLAY</span><span class="small mono">9 pt in print</span>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>On dark and on light</h3>
+      <div style="background:#0b1020;border-radius:var(--radius);padding:0.35in;display:flex;align-items:center;justify-content:center;flex:1;--icon-fg:#f5efe0;--icon-bg:#0b1020;border:1px solid color-mix(in srgb, var(--text) 10%, transparent)">
+        <div class="lockup wordmark" style="font-size:40pt;color:#f5efe0"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></span><span>REPLAY</span></div>
+      </div>
+      <div style="background:#f5f1ea;border-radius:var(--radius);padding:0.35in;display:flex;align-items:center;justify-content:center;flex:1;--icon-fg:#0b1020;--icon-bg:#f5f1ea;border:1px solid color-mix(in srgb, var(--text) 10%, transparent)">
+        <div class="lockup wordmark" style="font-size:40pt;color:#0b1020"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg></span><span>REPLAY</span></div>
+      </div>
+      <p class="small">On dark: #f5efe0. On light: #0b1020. Never set the wordmark in any other colour, and never over a photograph without a solid panel.</p>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Wordmark</span><span>04 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Color</h2><span class="crumb">Palette, roles, contrast</span></div>
+  <div class="body stack">
+    <div class="swatches"><div class="swatch"><div class="sw" style="background:#0b1020"></div><div class="info"><b>Screening room</b><span class="hex">#0b1020</span><div class="role">App background</div></div></div><div class="swatch"><div class="sw" style="background:#141b2e"></div><div class="info"><b>Velvet</b><span class="hex">#141b2e</span><div class="role">Cards, sheets, bars</div></div></div><div class="swatch"><div class="sw" style="background:#1d2740"></div><div class="info"><b>Seat</b><span class="hex">#1d2740</span><div class="role">Inputs, quiet buttons, chips</div></div></div><div class="swatch"><div class="sw" style="background:#f5efe0"></div><div class="info"><b>Beam</b><span class="hex">#f5efe0</span><div class="role">Primary action, wordmark, active states</div></div></div><div class="swatch"><div class="sw" style="background:#4f9a9e"></div><div class="info"><b>Dusty teal</b><span class="hex">#4f9a9e</span><div class="role">Secondary accent, progress, links</div></div></div><div class="swatch"><div class="sw" style="background:#eef0f6"></div><div class="info"><b>Screen white</b><span class="hex">#eef0f6</span><div class="role">Primary text</div></div></div><div class="swatch"><div class="sw" style="background:#8d95ab"></div><div class="info"><b>Dust</b><span class="hex">#8d95ab</span><div class="role">Secondary text</div></div></div><div class="swatch"><div class="sw" style="background:#ff7a7a"></div><div class="info"><b>Exit sign</b><span class="hex">#ff7a7a</span><div class="role">Errors, destructive</div></div></div></div>
+    <div class="cols cols-21" style="height:auto;flex:1;min-height:0">
+      <div>
+        <h3>Contrast (WCAG 2.1)</h3>
+        <table class="contrast">
+          <tr><th>Pair</th><th>Sample</th><th>Ratio</th><th>Normal text</th><th>Large / UI</th></tr>
+          <tr><td>Text on background</td><td><span class="sample" style="color:#eef0f6;background:#0b1020">Summer 1994</span></td><td class="ratio">16.62 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Muted on background</td><td><span class="sample" style="color:#8d95ab;background:#0b1020">Summer 1994</span></td><td class="ratio">6.33 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Text on surface</td><td><span class="sample" style="color:#eef0f6;background:#141b2e">Summer 1994</span></td><td class="ratio">15.03 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Accent on background</td><td><span class="sample" style="color:#f5efe0;background:#0b1020">Summer 1994</span></td><td class="ratio">16.50 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>On-accent text on accent</td><td><span class="sample" style="color:#111111;background:#f5efe0">Summer 1994</span></td><td class="ratio">16.46 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Danger on background</td><td><span class="sample" style="color:#ff7a7a;background:#0b1020">Summer 1994</span></td><td class="ratio">7.50 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Text on field</td><td><span class="sample" style="color:#eef0f6;background:#1d2740">Summer 1994</span></td><td class="ratio">13.01 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Rules</h3>
+        <ul class="small" style="color:var(--text)">
+          <li>Background, surface and field are the only three layers. Do not invent a fourth.</li>
+          <li>Accent marks one thing per screen: the primary action, or the current selection.</li>
+          <li>Dusty teal is for secondary accent, progress, links; it is never a button fill.</li>
+          <li>Danger is reserved for errors and destructive confirmations.</li>
+          <li>Thumbnails and video frames are never tinted with brand colours.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Color</span><span>05 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Typography</h2><span class="crumb">Families and scale</span></div>
+  <div class="body type-specimen">
+    <div>
+      <h3>Scale</h3>
+      <div class="type-row"><span class="label">Display 34</span><span style="font-family:var(--font-display);font-size:34pt;font-weight:600;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);">Summer 1994</span></div><div class="type-row"><span class="label">Title 22</span><span style="font-family:var(--font-display);font-size:22pt;font-weight:600;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);">Continue watching</span></div><div class="type-row"><span class="label">Heading 15</span><span style="font-family:var(--font-body);font-size:15pt;font-weight:600;line-height:1.15;">People in this video</span></div><div class="type-row"><span class="label">Body 11</span><span style="font-family:var(--font-body);font-size:11pt;font-weight:400;line-height:1.15;">Grandma Jo reads the card out loud while the cake is lit.</span></div><div class="type-row"><span class="label">Caption 9</span><span style="font-family:var(--font-body);font-size:9pt;font-weight:400;line-height:1.15;">14 photos · 3 videos · Christmas morning</span></div><div class="type-row"><span class="label">Mono 9</span><span style="font-family:var(--font-mono);font-size:9pt;font-weight:400;line-height:1.15;">1994-07-04  12:41 / 48:20</span></div>
+      <p class="small" style="margin-top:0.15in">Line height 1.15 for display, 1.45 for body. Numerals are tabular in the mono face so dates and timecodes line up.</p>
+      <h3 style="margin-top:0.2in">Character set</h3>
+      <div class="charset">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp;.,:;!?·–—</div>
+      <div class="pairing">
+        <div class="section-title" style="font-size:16pt">Christmas 1998</div>
+        <div style="font-size:9.5pt">Tape 3 of 4. Grandma Jo reads the card out loud while the cake is lit.</div>
+        <div class="mono small" style="margin-top:0.04in">1998-12-25 · 48:20 · 6 people</div>
+      </div>
+    </div>
+    <div>
+      <div class="font-card"><div class="glyphs" style="font-family:var(--font-display);letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);font-weight:600;">Aa Rr 1994</div><div class="name">Bebas Neue</div><div class="use">Years, titles, wordmark</div><div class="use mono">fallback: Impact, sans-serif</div></div><div class="font-card"><div class="glyphs" style="font-family:var(--font-body);">Aa Rr 1994</div><div class="name">Manrope</div><div class="use">Interface and body copy</div><div class="use mono">fallback: system-ui, sans-serif</div></div><div class="font-card"><div class="glyphs" style="font-family:var(--font-mono);">Aa Rr 1994</div><div class="name">IBM Plex Mono</div><div class="use">Timecodes</div><div class="use mono">fallback: ui-monospace, monospace</div></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Typography</span><span>06 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">UX components</h2><span class="crumb">Built with the tokens on pages 5 and 6</span></div>
+  <div class="body components">
+    <div class="phone">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.12in">
+        <span class="wordmark" style="font-size:16pt">REPLAY</span>
+        <span class="small mono">842 photos · 96 videos</span>
+      </div>
+      <div class="chips" style="margin-bottom:0.12in"><span class="chip active">All</span><span class="chip">Photos</span><span class="chip">Videos</span><span class="chip">Newest first</span></div>
+      <div class="continue" style="margin-bottom:0.14in"><div class="thumb"></div><div><div class="title">Continue watching</div><div class="sub">Christmas 1998 · 31 min left</div></div></div>
+      <div class="section-title">1994</div>
+      <div class="caption" style="margin:0 0 0.06in">Summer · Lake house · 23 items</div>
+      <div class="tiles">
+        <div class="tile"><div class="ph"></div><span class="dur">2:41</span></div>
+        <div class="tile selected"><div class="ph"></div><span class="pick"></span></div>
+        <div class="tile"><div class="ph"></div></div>
+        <div class="tile"><div class="ph"></div><span class="dur">12:08</span></div>
+        <div class="tile"><div class="ph"></div></div>
+        <div class="tile"><div class="ph"></div><span class="dur">0:14</span></div>
+      </div>
+      <div class="caption">Tiles · 2px radius · no border</div>
+    </div>
+    <div>
+      <div class="comp"><h3>Buttons</h3><div class="btn prominent">Continue with Google</div><div class="btn">Add photos and videos</div></div>
+      <div class="comp"><h3>Field</h3><div class="field">Search people, places, years</div></div>
+      <div class="comp"><h3>Selection bar</h3><div class="selection-bar"><span>3 selected</span><span class="actions"><span>Tag</span><span>Date</span><span>Share</span></span></div></div>
+      <div class="comp"><h3>Scrubber</h3><div class="scrubber"><div class="fill"></div><div class="head"></div></div><div class="timecode"><span>12:41</span><span>48:20</span></div></div>
+      <div class="comp"><h3>Error note</h3><div class="error-note">That invite link has expired. Ask the library owner for a new one.</div></div>
+      <div class="comp"><h3>Upload row</h3><div class="upload-row"><div class="thumb"></div><div style="flex:1"><div class="name">IMG_4312.MOV</div><div class="bar"></div><div class="meta">54% · 212 MB of 391 MB</div></div></div></div>
+    </div>
+    <div>
+      <div class="comp"><h3>People chips</h3><div class="chips"><span class="chip person"><i></i>Grandma Jo</span><span class="chip person"><i></i>Dad</span><span class="chip person active"><i style="background:var(--on-accent)"></i>Name this face</span></div></div>
+      <div class="comp"><h3>Face tiles</h3><div class="face-grid"><div><div class="face"></div>Jo</div><div><div class="face"></div>Sam</div><div><div class="face"></div><span class="small">Unnamed</span></div></div></div>
+      <div class="comp"><h3>Year rail</h3><div class="year-rail" style="align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:0.1in"><span class="y">1992</span><span class="y">1993</span><span class="y active">1994</span><span class="y">1995</span><span class="y">1996</span><span class="y">1997</span></div></div>
+      <div class="comp"><h3>Rules</h3><ul class="small" style="color:var(--text)"><li>Tiles are letterboxed to 16:9 on velvet; photos float centred, never cropped.</li><li>Year rail is a vertical filmstrip with sprocket holes; the active year is beam white at 28 pt Bebas.</li><li>Primary buttons are beam white with screening-room text; teal only for progress and links.</li><li>Section titles are Bebas Neue, 32 pt, with 0.12 em tracking.</li><li>Transitions: 400 ms fade to black then fade in, like a reel change.</li></ul></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Components</span><span>07 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Sample screens</h2><span class="crumb">Stream, viewer, people</span></div>
+  <div class="body screens">
+    <figure><div class="shot"><img class="fill" src="images/screen-stream.png" alt="Stream screen"></div><figcaption><b>Stream</b><span>Year-organised grid with the rail, filters and Continue watching.</span></figcaption></figure>
+    <figure><div class="shot"><img class="fill" src="images/screen-player.png" alt="Player screen"></div><figcaption><b>Viewer</b><span>Footage as shot, chapters and people under the frame.</span></figcaption></figure>
+    <figure><div class="shot"><img class="fill" src="images/screen-people.png" alt="People screen"></div><figcaption><b>People</b><span>Face clusters to name, review and merge.</span></figcaption></figure>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Screens</span><span>08 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Imagery and motion</h2><span class="crumb">How old footage is presented</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div><h3>Thumbnails and frames</h3><p>Footage is shown inside a letterbox with 8 px velvet bars so every tile has the same height. Thumbnails may be darkened 10% at the edges with a vignette; never brightened.</p></div>
+      <div><h3>Motion</h3><p>Reel-change transitions: fade to background, 200 ms, then fade in, 200 ms. The scrubber is a thin teal line with a beam-white playhead.</p></div>
+      <div><h3>Empty states</h3><p class="small" style="color:var(--text)">An empty library shows the stacked lockup, one sentence in the brand voice, and a single beam button. Nothing else.</p></div>
+      <div class="tiles" style="grid-template-columns:repeat(4,1fr);max-width:4.6in">
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph"></div><span class="dur">4:3</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="inset:0 12%;"></div><span class="dur">pillarbox</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="inset:12% 0"></div><span class="dur">letterbox</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="filter:grayscale(1)"></div><span class="dur">never tinted</span></div>
+      </div>
+    </div>
+    <div class="stack" style="gap:0.12in">
+      <div class="frame wide"><img class="fill" src="images/wordmark-context.png" alt="Wordmark in context"></div>
+      <div>
+        <h3 style="margin-top:0.08in">Timing</h3>
+        <table class="mini"><tr><th>Transition</th><th>Duration</th><th>Curve</th></tr>
+        <tr><td>Reel change (out)</td><td class="v">200 ms</td><td class="v">ease-in to black</td></tr><tr><td>Reel change (in)</td><td class="v">200 ms</td><td class="v">ease-out from black</td></tr><tr><td>Year title</td><td class="v">300 ms</td><td class="v">ease-out, rises 8 pt</td></tr><tr><td>Scrubber</td><td class="v">live</td><td class="v">linear</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Imagery</span><span>09 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Dos and don'ts</h2><span class="crumb">And every token on one page</span></div>
+  <div class="body cols cols-2">
+    <div class="dos-donts">
+      <div><h3>Do</h3><ul>
+        <li class="do">Let the footage be the brightest or most saturated thing on screen.</li>
+        <li class="do">Name years, places and people plainly; they are the content.</li>
+        <li class="do">Use one accent per screen.</li>
+        <li class="do">Keep the three surface layers and nothing more.</li>
+        <li class="do">Write in the voice on page 2.</li>
+        <li class="do">Tiles are letterboxed to 16:9 on velvet; photos float centred, never cropped.</li><li class="do">Year rail is a vertical filmstrip with sprocket holes; the active year is beam white at 28 pt Bebas.</li>
+      </ul></div>
+      <div><h3>Don't</h3><ul>
+        <li class="dont">Do not add a play triangle</li><li class="dont">Do not make the beam yellow</li><li class="dont">Do not show more than one frame</li>
+        <li class="dont">Recolour, tint or sharpen old footage.</li>
+        <li class="dont">Use the wordmark in a second typeface or colour.</li>
+      </ul></div>
+    </div>
+    <div>
+      <h3>Tokens</h3>
+      <table class="tokens">
+        <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+        <tr><td class="k">color.background</td><td class="v"><span class="dot" style="background:#0b1020"></span>#0b1020</td><td>App background</td></tr><tr><td class="k">color.surface</td><td class="v"><span class="dot" style="background:#141b2e"></span>#141b2e</td><td>Cards, sheets, bars</td></tr><tr><td class="k">color.field</td><td class="v"><span class="dot" style="background:#1d2740"></span>#1d2740</td><td>Inputs, quiet buttons, chips</td></tr><tr><td class="k">color.accent</td><td class="v"><span class="dot" style="background:#f5efe0"></span>#f5efe0</td><td>Primary action, wordmark, active states</td></tr><tr><td class="k">color.accentDeep</td><td class="v"><span class="dot" style="background:#4f9a9e"></span>#4f9a9e</td><td>Secondary accent, progress, links</td></tr><tr><td class="k">color.text</td><td class="v"><span class="dot" style="background:#eef0f6"></span>#eef0f6</td><td>Primary text</td></tr><tr><td class="k">color.muted</td><td class="v"><span class="dot" style="background:#8d95ab"></span>#8d95ab</td><td>Secondary text</td></tr><tr><td class="k">color.danger</td><td class="v"><span class="dot" style="background:#ff7a7a"></span>#ff7a7a</td><td>Errors, destructive</td></tr><tr><td class="k">font.display</td><td class="v">Bebas Neue</td><td>Years, titles, wordmark</td></tr><tr><td class="k">font.body</td><td class="v">Manrope</td><td>Interface and body copy</td></tr><tr><td class="k">font.mono</td><td class="v">IBM Plex Mono</td><td>Timecodes</td></tr><tr><td class="k">radius.control</td><td class="v">4px</td><td>Buttons, fields, cards</td></tr><tr><td class="k">radius.tile</td><td class="v">2px</td><td>Thumbnails</td></tr><tr><td class="k">border</td><td class="v">none</td><td>Cards, chips, tiles</td></tr><tr><td class="k">shadow</td><td class="v">none</td><td>Cards, chips</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 03 Projector</span><span>Tokens</span><span>10 / 10</span></div>
+</section>
+</body>
+</html>

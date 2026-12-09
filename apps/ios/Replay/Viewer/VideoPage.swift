@@ -54,8 +54,7 @@ struct VideoPage: View {
             VStack(spacing: 14) {
                 Text(message).multilineTextAlignment(.center)
                 Button("Try again") { player.load() }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(.black)
+                    .buttonStyle(StickerButtonStyle(.primary, wide: false))
             }
             .padding(24)
         } else {
@@ -73,17 +72,18 @@ struct VideoPage: View {
                 .overlay {
                     Image(systemName: "play.fill")
                         .font(.system(size: 30))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.paper)
                         .frame(width: 76, height: 76)
-                        .background(.black.opacity(0.55), in: Circle())
+                        .background(Theme.ink.opacity(0.7), in: Circle())
+                        .overlay(Circle().strokeBorder(Theme.paper, lineWidth: 2))
                 }
                 .overlay(alignment: .bottom) {
                     Text(note)
-                        .font(.footnote.weight(.medium).monospacedDigit())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(.black.opacity(0.6), in: Capsule())
-                        .foregroundStyle(.white)
+                        .osd(12, relativeTo: .footnote)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Theme.ink.opacity(0.85), in: RoundedRectangle(cornerRadius: 3))
+                        .foregroundStyle(Theme.label)
                         .padding(.bottom, 12)
                 }
         }
@@ -114,7 +114,7 @@ struct ScreenImage: View {
     @State private var isSharp = false
 
     var body: some View {
-        Color.black
+        Theme.ink
             .overlay {
                 if let image {
                     Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)

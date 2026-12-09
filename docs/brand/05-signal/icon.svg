@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon" style="--icon-bg:#ffffff; --icon-fg:#0038ff">
+  <!-- Signal: an abstract R built from a looping play arrow. Cobalt on white, square caps, 88 unit stroke. -->
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <g fill="none" style="stroke: var(--icon-fg)" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M300 200 V824"/>
+    <path d="M256 244 H540 A140 140 0 0 1 540 524 H470"/>
+    <path d="M520 524 L712 824"/>
+  </g>
+  <polygon points="344,524 470,444 470,604" style="fill: var(--icon-fg)"/>
+</svg>

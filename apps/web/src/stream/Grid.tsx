@@ -1,9 +1,9 @@
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Link } from 'react-router';
-import { eventKey, formatDuration, formatTakenDate, groupItems, type StreamGroup, type StreamOrder } from '@replay/shared';
+import { eventKey, formatDuration, formatTakenDate, groupItems, parseTakenAt, type StreamGroup, type StreamOrder } from '@replay/shared';
 import type { Item } from '../data/buckets.ts';
 import { thumbUrl } from '../data/media.ts';
-import { CheckIcon, HeartFilledIcon, LiveIcon } from '../ui.tsx';
+import { CheckIcon, HeartFilledIcon, LiveIcon, Osd } from '../ui.tsx';
 
 export interface GridSection {
   key: string;
@@ -45,7 +45,7 @@ export interface GridSelection {
   pick: (item: Item, extend: boolean, shown: readonly Item[]) => void;
 }
 
-const GAP = 4;
+const GAP = 8;
 const TITLE_HEIGHT = 68;
 const GROUP_HEIGHT = 40;
 /** Room for the sticky header above whatever is scrolled to. */
@@ -154,8 +154,23 @@ interface TileProps {
   onPick?: (item: Item, extend: boolean) => void;
 }
 
+/** The date the way a camcorder burned it into the corner of the frame: "OCT 18 2019", "MAR 1994", "1980S". */
+function osdDate(item: Item): string {
+  const parts = parseTakenAt(item.takenAt);
+  if (!parts || item.datePrecision === 'unknown') return '';
+  if (item.datePrecision === 'decade' || item.datePrecision === 'year') return formatTakenDate(item);
+  return new Intl.DateTimeFormat(undefined, {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+    day: item.datePrecision === 'day' ? 'numeric' : undefined,
+  })
+    .format(new Date(Date.UTC(parts.year, parts.month - 1, parts.day)))
+    .replace(/,/g, '');
+}
+
 const TILE_CLASS =
-  'absolute top-0 block overflow-hidden bg-stone-900 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400';
+  'absolute top-0 block overflow-hidden rounded border-[1.5px] border-ink bg-page shadow-hard-sm focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 const Tile = memo(function Tile({ item, left, size, href, src, favorite, jumpTo, selected, onPick }: TileProps) {
   const label = `${item.kind === 'video' ? 'Video' : 'Photo'}, ${formatTakenDate(item)}${item.event ? `, ${item.event}` : ''}`;
@@ -171,10 +186,10 @@ const Tile = memo(function Tile({ item, left, size, href, src, favorite, jumpTo,
         style={style}
       >
         <TileContent item={item} src={src} favorite={favorite} jumpTo={jumpTo} />
-        <span className={`absolute inset-0 transition ${selected ? 'bg-amber-400/25 ring-4 ring-amber-400 ring-inset' : 'hover:bg-white/10'}`} />
+        <span className={`absolute inset-0 ${selected ? 'bg-accent/20 ring-[2.5px] ring-accent ring-inset' : 'hover:bg-label/20'}`} />
         <span
-          className={`absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full ring-2 ${
-            selected ? 'bg-amber-400 text-stone-950 ring-amber-400' : 'bg-black/30 ring-white/80'
+          className={`absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full border-[1.5px] border-ink ${
+            selected ? 'bg-accent text-white' : 'bg-page/80'
           }`}
         >
           {selected && <CheckIcon className="size-4" />}
@@ -196,13 +211,16 @@ function TileContent({ item, src, favorite, jumpTo }: Pick<TileProps, 'item' | '
         // Fetched with CORS so the service worker may keep a copy of it.
         <img src={src} crossOrigin="anonymous" alt="" decoding="async" draggable={false} className="size-full object-cover" />
       )}
+      <Osd className={`absolute bottom-1 left-1.5 truncate text-[10px] text-white [text-shadow:0_0_2px_#000,0_0_2px_#000] ${item.kind === 'video' ? 'max-w-[calc(100%-3.5rem)]' : 'max-w-[calc(100%-0.75rem)]'}`}>
+        {osdDate(item)}
+      </Osd>
       {item.kind === 'video' && (
-        <span className="absolute right-1.5 bottom-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium tabular-nums">
+        <Osd className="absolute right-1 bottom-1 rounded-xs border border-ink bg-label px-1 py-px text-[10px] text-ink">
           {jumpTo === undefined ? formatDuration(item.durationSec ?? 0) : `at ${formatDuration(jumpTo)}`}
-        </span>
+        </Osd>
       )}
       {item.live && <LiveIcon className="absolute top-1.5 left-1.5 size-4 text-white drop-shadow-[0_0_2px_rgb(0_0_0/0.8)]" />}
-      {favorite && <HeartFilledIcon className="absolute top-1.5 right-1.5 size-4 text-amber-400 drop-shadow-[0_0_2px_rgb(0_0_0/0.8)]" />}
+      {favorite && <HeartFilledIcon className="absolute top-1.5 right-1.5 size-4 text-accent drop-shadow-[0_0_2px_rgb(255_255_255/0.9)]" />}
     </>
   );
 }
@@ -333,7 +351,7 @@ export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, i
               return (
                 <h2
                   key={`title:${section.key}`}
-                  className="absolute inset-x-0 flex items-end pb-3 font-display text-2xl font-semibold text-stone-100 sm:text-3xl"
+                  className="absolute inset-x-0 flex items-end pb-3 font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl"
                   style={style}
                 >
                   {section.title}
@@ -343,16 +361,16 @@ export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, i
               return (
                 <h3
                   key={`group:${section.key}:${row.group.key}`}
-                  className="absolute inset-x-0 flex items-end gap-2 truncate pb-2 text-sm text-stone-400"
+                  className="absolute inset-x-0 flex items-end gap-2 truncate pb-2 text-sm text-pencil"
                   style={style}
                 >
                   {row.group.date.datePrecision === 'day' && (
-                    <span className="shrink-0 font-medium text-stone-200">
+                    <Osd className="shrink-0 text-ink">
                       {formatDay(row.group.date.takenAt as string)}
-                    </span>
+                    </Osd>
                   )}
                   {row.group.event && (
-                    <Link to={`/event/${eventKey(row.group.event)}`} className="truncate hover:text-amber-300">
+                    <Link to={`/event/${eventKey(row.group.event)}`} className="truncate font-medium hover:text-accent">
                       {row.group.event}
                     </Link>
                   )}
@@ -364,7 +382,7 @@ export function Grid({ ref, sections, order, libraryId, mediaToken, favorites, i
                   key={`placeholder:${section.key}`}
                   role="status"
                   aria-label={`Loading ${section.title}`}
-                  className="absolute inset-x-0 rounded bg-stone-900/50"
+                  className="absolute inset-x-0 rounded border-[1.5px] border-dashed border-ink/30"
                   style={{ top: row.top, height: Math.max(0, row.height - GAP) }}
                 />
               );

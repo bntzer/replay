@@ -30,7 +30,7 @@ struct ViewerScreen: View {
         let gone = items != nil && found == nil && pending == nil && source.isFresh(state.section)
 
         ZStack {
-            Color.black.ignoresSafeArea()
+            Theme.ink.ignoresSafeArea()
             if let item {
                 ViewerPager(
                     current: ViewerPage(section: state.section, item: item),
@@ -153,7 +153,7 @@ struct ViewerScreen: View {
         } label: {
             Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.paper)
         .accessibilityLabel("Close")
     }
 
@@ -163,18 +163,24 @@ struct ViewerScreen: View {
         return HStack(spacing: 0) {
             closeButton
             VStack(alignment: .leading, spacing: 1) {
-                (Text(Dates.format(item.date)).fontWeight(.medium)
-                    + Text(time.map { " · \($0)" } ?? "").foregroundColor(.secondary))
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(Dates.format(item.date))
+                        .displayType(.headline)
+                        .foregroundStyle(Theme.paper)
+                        .layoutPriority(1)
+                    if let time {
+                        Text(time).osd(11, relativeTo: .caption).foregroundStyle(Theme.label)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 if let event = item.event {
                     Button {
                         go(.event(event))
                     } label: {
-                        Text(event).font(.caption).lineLimit(1)
+                        Text(event).font(.brand(.caption, weight: .medium)).lineLimit(1)
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.paper.opacity(0.7))
                     .accessibilityHint("Shows everything from this event")
                 }
             }
@@ -188,7 +194,7 @@ struct ViewerScreen: View {
                 } label: {
                     Image(systemName: state.facesShown ? "person.crop.square.fill" : "person.crop.square").frame(width: 44, height: 44)
                 }
-                .foregroundStyle(state.facesShown ? Theme.accent : .white)
+                .foregroundStyle(state.facesShown ? Theme.label : Theme.paper)
                 .accessibilityLabel(state.facesShown ? "Hide who is who" : "Show who is who")
             }
 
@@ -197,7 +203,7 @@ struct ViewerScreen: View {
             } label: {
                 Image(systemName: favorite ? "heart.fill" : "heart").frame(width: 44, height: 44)
             }
-            .foregroundStyle(favorite ? Theme.accent : .white)
+            .foregroundStyle(favorite ? Theme.accent : Theme.paper)
             .accessibilityLabel(favorite ? "Remove from your favourites" : "Add to your favourites")
 
             Button {
@@ -236,11 +242,11 @@ struct ViewerScreen: View {
             }
             .accessibilityLabel("More")
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.paper)
         .frame(height: ViewerMetrics.topBarHeight)
         .padding(.horizontal, 4)
         .background(alignment: .top) {
-            LinearGradient(colors: [.black.opacity(0.75), .clear], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Theme.ink.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: ViewerMetrics.topBarHeight + 90)
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
@@ -253,25 +259,25 @@ struct ViewerScreen: View {
             if state.drawing {
                 HStack(spacing: 12) {
                     Text("Drag a box round the face someone missed, or round their head if their face cannot be seen.")
-                        .font(.footnote)
+                        .font(.brand(.footnote))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button("Stop") { state.drawing = false }.fontWeight(.medium)
                 }
                 .padding(12)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                .panel(dark: true)
             }
             if let errorMessage { ErrorNote(message: errorMessage) }
             if let fraction = download.fraction {
                 HStack(spacing: 12) {
-                    ProgressView(value: fraction)
+                    ProgressView(value: fraction).tint(Theme.label)
                     Text("Fetching the original, \(Dates.formatBytes(item.original.bytes))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.brand(.caption))
+                        .foregroundStyle(Theme.paper.opacity(0.6))
                         .fixedSize()
-                    Button("Cancel") { download.cancel() }.font(.caption.weight(.medium))
+                    Button("Cancel") { download.cancel() }.font(.brand(.caption, weight: .medium))
                 }
                 .padding(10)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                .panel(dark: true)
             }
             if item.kind == .video {
                 Appearances(item: item, faces: state.faces, onSeek: { seek(item, to: $0) }, onFace: { state.faceSheet = $0 }, onPerson: { go(.person($0)) })
@@ -281,24 +287,24 @@ struct ViewerScreen: View {
             }
             if !item.caption.isEmpty {
                 Text(item.caption)
-                    .font(.subheadline)
+                    .font(.brand(.subheadline))
                     .multilineTextAlignment(.center)
                     .lineLimit(item.kind == .video ? 2 : 4)
             }
             Text([library.addedBy(item).map { "Added by \($0)" }, item.original.fileName].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.brand(.caption))
+                .foregroundStyle(Theme.paper.opacity(0.6))
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.paper)
         .frame(maxWidth: 560)
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity)
         .background(alignment: .bottom) {
-            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [.clear, Theme.ink.opacity(0.85)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 150)
                 .ignoresSafeArea(edges: .bottom)
                 .allowsHitTesting(false)

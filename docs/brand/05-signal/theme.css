@@ -1,0 +1,40 @@
+/* Signal: hairlines, pills, square tiles, mono metadata. */
+:root {
+  --display-tracking: -0.03em;
+  --tile-gap: 1px;
+  --tile-border: none;
+}
+.page-head { border-bottom: 1px solid var(--field); }
+.card, .font-card, .swatch { border: 1px solid var(--field); box-shadow: none; }
+.phone { border: 1px solid var(--field); }
+.btn { background: #fff; border: 1px solid var(--field); }
+.btn.prominent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.field { background: #fff; border: 1px solid var(--field); color: var(--muted); }
+.chip { background: #fff; border: 1px solid var(--field); border-radius: 999px; }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip.person i { background: var(--muted); }
+.chip.person.active i { background: #fff; }
+.tiles { background: #fff; }
+.tile { border-radius: 0; background: var(--surface); }
+.tile .dur { background: #fff; color: var(--text); border-radius: 0; }
+.tile .pick { border-radius: 0; border-color: #fff; }
+.tile.selected { outline: 2px solid var(--accent); }
+.continue { border: 1px solid var(--field); }
+.continue .thumb { border-radius: 0; }
+.continue .thumb::after { background: var(--accent); }
+.selection-bar { border: 1px solid var(--field); border-radius: 0; }
+.year-rail { font-family: var(--font-mono); font-size: 9pt; font-weight: 400; }
+.year-rail .y.active { font-size: 9pt; font-weight: 500; }
+.scrubber { height: 2px; border-radius: 0; background: var(--field); }
+.scrubber .fill { background: var(--accent); border-radius: 0; }
+.scrubber .head { width: 12px; height: 12px; border-radius: 0; background: var(--accent); }
+.error-note { border-radius: 0; border-left: 2px solid var(--danger); background: #fff; }
+.upload-row .bar { border-radius: 0; }
+.upload-row .bar::after { background: var(--accent); }
+.face-grid .face { border-radius: 0; }
+.caption, .continue .sub { font-family: var(--font-mono); font-size: 8pt; }
+.screens .shot { border-radius: 0; border: 1px solid var(--field); }
+.frame { border-radius: 0; border: 1px solid var(--field); }
+.swatch { border-radius: 0; }
+.contrast .pass { color: var(--accent); }
+.section-title { font-weight: 600; }

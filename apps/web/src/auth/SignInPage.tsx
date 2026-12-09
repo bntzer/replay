@@ -74,16 +74,16 @@ export function SignInPage() {
     <CenteredPage>
       <div className="mb-8 text-center">
         <Wordmark className="text-5xl" />
-        <p className="mt-3 text-stone-400">
+        <p className="mt-3 text-pencil">
           {invited ? 'You have been invited. Sign in to see the photos and videos.' : 'Your family’s photos and videos, all in one place.'}
         </p>
       </div>
 
       {sentTo ? (
-        <div className="rounded-xl bg-stone-900 p-5 text-center">
-          <h2 className="font-medium">Check your email</h2>
-          <p className="mt-2 text-sm text-stone-400">
-            We sent a sign-in link to <span className="text-stone-200">{sentTo}</span>. Open it on this device.
+        <div className="rounded-md border-[1.5px] border-ink bg-page p-5 text-center shadow-hard">
+          <h2 className="font-display text-xl font-bold tracking-wide uppercase">Check your email</h2>
+          <p className="mt-2 text-sm text-pencil">
+            We sent a sign-in link to <span className="text-ink">{sentTo}</span>. Open it on this device.
           </p>
           <Button variant="ghost" className="mt-4" onClick={() => setSentTo(null)}>
             Use a different way
@@ -92,7 +92,7 @@ export function SignInPage() {
       ) : (
         <div className="space-y-3">
           <Button
-            className="w-full bg-white py-3 text-stone-900 hover:bg-stone-200"
+            className="w-full py-3"
             disabled={busy}
             onClick={() => withPopup(new GoogleAuthProvider())}
           >
@@ -100,7 +100,7 @@ export function SignInPage() {
             Continue with Google
           </Button>
           <Button
-            className="w-full bg-white py-3 text-stone-900 hover:bg-stone-200"
+            className="w-full py-3"
             disabled={busy}
             onClick={() => {
               const apple = new OAuthProvider('apple.com');
@@ -113,10 +113,10 @@ export function SignInPage() {
             Continue with Apple
           </Button>
 
-          <div className="flex items-center gap-3 py-2 text-xs text-stone-500">
-            <div className="h-px flex-1 bg-stone-800" />
+          <div className="flex items-center gap-3 py-2 text-xs text-pencil">
+            <div className="h-px flex-1 bg-ink/30" />
             or
-            <div className="h-px flex-1 bg-stone-800" />
+            <div className="h-px flex-1 bg-ink/30" />
           </div>
 
           <form onSubmit={sendLink} className="space-y-3">
@@ -140,7 +140,7 @@ export function SignInPage() {
         </div>
       )}
 
-      <p className="mt-8 text-center text-xs text-stone-500">Replay is private. You need an invite to get in.</p>
+      <p className="mt-8 text-center text-xs text-pencil">Replay is private. You need an invite to get in.</p>
     </CenteredPage>
   );
 }

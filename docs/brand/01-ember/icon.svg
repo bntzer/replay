@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon" style="--icon-bg:#0c0a09; --icon-fg:#fbbf24">
+  <!-- Ember: the rewind arrow and the play triangle as one continuous amber stroke. -->
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <path d="M216.6 564.1 A300 300 0 1 0 339.9 266.3" fill="none" style="stroke: var(--icon-fg)" stroke-width="72" stroke-linecap="round"/>
+  <polygon points="236,344 436,333 318,170" style="fill: var(--icon-fg); stroke: var(--icon-fg)" stroke-width="30" stroke-linejoin="round"/>
+  <polygon points="436,380 672,512 436,644" style="fill: var(--icon-fg); stroke: var(--icon-fg)" stroke-width="44" stroke-linejoin="round"/>
+</svg>

@@ -39,12 +39,19 @@ struct YearRail: View {
                 ForEach(Array(marks.enumerated()), id: \.element.key) { index, mark in
                     let current = mark.label == active
                     Text(index % step == 0 || current ? Self.short(mark.label) : "·")
-                        .font(.system(size: 10, weight: current ? .bold : .regular).monospacedDigit())
-                        .foregroundStyle(current ? Theme.accent : Color.secondary)
+                        .font(.custom(current ? "SpaceMono-Bold" : "SpaceMono-Regular", fixedSize: 10))
+                        .textCase(.uppercase)
+                        .foregroundStyle(current ? Color.white : Theme.pencil)
+                        .padding(.horizontal, current ? 3 : 0)
+                        .background {
+                            if current { Theme.accent.overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 1)) }
+                        }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .background(dragging ? Theme.surface.opacity(0.9) : Color.clear, in: Capsule())
+            .background {
+                if dragging { Theme.page.overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1)).clipShape(Capsule()) }
+            }
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)

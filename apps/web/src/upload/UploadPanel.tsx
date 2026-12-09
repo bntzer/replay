@@ -24,8 +24,8 @@ function Row({ entry }: { entry: UploadEntry }) {
     <li className="px-4 py-3">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-stone-100">{entry.fileName}</p>
-          <p className={`text-xs ${problem ? 'text-red-300' : entry.state === 'ready' ? 'text-emerald-300' : 'text-stone-400'}`}>
+          <p className="truncate text-sm text-ink">{entry.fileName}</p>
+          <p className={`text-xs ${problem ? 'text-danger' : entry.state === 'ready' ? 'text-cyan' : 'text-pencil'}`}>
             {STATE_LABEL[entry.state]}
             {entry.state === 'uploading' && ` · ${Math.floor(entry.progress * 100)}% of ${formatBytes(entry.bytes)}`}
           </p>
@@ -40,7 +40,7 @@ function Row({ entry }: { entry: UploadEntry }) {
             type="button"
             onClick={() => dismiss(entry.key)}
             aria-label={entry.state === 'uploading' || entry.state === 'waiting' ? `Cancel ${entry.fileName}` : `Dismiss ${entry.fileName}`}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-stone-800 hover:text-stone-100"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-pencil hover:bg-label/40 hover:text-ink"
           >
             <CloseIcon className="size-4" />
           </button>
@@ -53,15 +53,15 @@ function Row({ entry }: { entry: UploadEntry }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={entry.state === 'uploading' ? Math.floor(entry.progress * 100) : undefined}
-          className="mt-2 h-1 overflow-hidden rounded-full bg-stone-800"
+          className="mt-2 h-1.5 overflow-hidden rounded-xs border border-ink/40 bg-paper"
         >
           <div
-            className={`h-full rounded-full bg-amber-400 ${entry.state === 'processing' ? 'w-full animate-pulse' : 'transition-[width]'}`}
+            className={`h-full bg-accent ${entry.state === 'processing' ? 'w-full animate-pulse' : ''}`}
             style={entry.state === 'uploading' ? { width: `${entry.progress * 100}%` } : undefined}
           />
         </div>
       )}
-      {problem && entry.failure && <p className="mt-1 text-xs text-stone-400">{entry.failure}</p>}
+      {problem && entry.failure && <p className="mt-1 text-xs text-pencil">{entry.failure}</p>}
     </li>
   );
 }
@@ -87,12 +87,12 @@ export function UploadPanel() {
   return (
     <section
       aria-label="Uploads"
-      className="fixed right-3 bottom-3 z-40 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl bg-stone-900 shadow-2xl ring-1 ring-white/10"
+      className="fixed right-3 bottom-3 z-40 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-md border-[1.5px] border-ink bg-page shadow-hard"
     >
       <header className="flex items-center gap-2 px-4 py-3">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex-1 text-left text-sm font-medium">
           <span aria-live="polite">{summary}</span>
-          {busy > 0 && problems > 0 && <span className="text-red-300"> · {problems} failed</span>}
+          {busy > 0 && problems > 0 && <span className="text-danger"> · {problems} failed</span>}
         </button>
         {finished > 0 && (
           <Button variant="ghost" className="px-3 py-1.5" onClick={clearFinished}>
@@ -102,12 +102,12 @@ export function UploadPanel() {
       </header>
       {open && (
         <>
-          <ul className="max-h-[45dvh] divide-y divide-stone-800 overflow-y-auto border-t border-stone-800">
+          <ul className="max-h-[45dvh] divide-y divide-ink/20 overflow-y-auto border-t border-ink">
             {entries.map((entry) => (
               <Row key={entry.key} entry={entry} />
             ))}
           </ul>
-          {entries.some((entry) => entry.state === 'waiting' || entry.state === 'uploading') && <p className="border-t border-stone-800 px-4 py-2 text-xs text-stone-500">Keep this page open until everything has uploaded.</p>}
+          {entries.some((entry) => entry.state === 'waiting' || entry.state === 'uploading') && <p className="border-t border-ink px-4 py-2 text-xs text-pencil">Keep this page open until everything has uploaded.</p>}
         </>
       )}
     </section>

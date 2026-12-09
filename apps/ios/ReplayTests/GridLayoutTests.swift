@@ -2,8 +2,8 @@ import XCTest
 @testable import Replay
 
 final class GridLayoutTests: XCTestCase {
-    /// Three columns of 100 with gaps of 4.
-    private let width: CGFloat = 308
+    /// Three columns of 100 with gaps of 8.
+    private let width: CGFloat = 316
 
     private func items(_ count: Int, day: String, event: String? = nil) -> [Item] {
         (0..<count).map { index in
@@ -60,7 +60,7 @@ final class GridLayoutTests: XCTestCase {
             .caption(section: 0, group: 1),
             .tiles(section: 0, group: 1, items: 0..<2),
         ])
-        XCTAssertEqual(layout.height, 60 + 36 + 104 + 104 + 36 + 104)
+        XCTAssertEqual(layout.height, 60 + 36 + 108 + 108 + 36 + 108)
         XCTAssertEqual(layout.sectionTops, [0])
     }
 
@@ -78,15 +78,15 @@ final class GridLayoutTests: XCTestCase {
             .placeholder(section: 0, cells: 3),
             .placeholder(section: 0, cells: 1),
         ])
-        XCTAssertEqual(layout.height, 60 + 3 * 104)
+        XCTAssertEqual(layout.height, 60 + 3 * 108)
     }
 
     func testPutsTheHeaderFirstAndSectionsAfterIt() {
         let sections = [waiting("1994-12", count: 3), waiting("1994-11", count: 4)]
         let layout = GridLayout(sections: sections, width: width, headerHeight: 200)
         XCTAssertEqual(layout.rows.first?.kind, .header)
-        XCTAssertEqual(layout.sectionTops, [200, 200 + 60 + 104])
-        XCTAssertEqual(layout.height, 200 + 60 + 104 + 60 + 208)
+        XCTAssertEqual(layout.sectionTops, [200, 200 + 60 + 108])
+        XCTAssertEqual(layout.height, 200 + 60 + 108 + 60 + 216)
     }
 
     func testLeavesOutTheTitleOfAnUntitledSection() {
@@ -114,8 +114,8 @@ final class GridLayoutTests: XCTestCase {
         let layout = GridLayout(sections: sections, width: width, headerHeight: 100)
         XCTAssertNil(layout.section(at: 50))
         XCTAssertEqual(layout.section(at: 100), 0)
-        XCTAssertEqual(layout.section(at: 367), 0)
-        XCTAssertEqual(layout.section(at: 368), 1)
+        XCTAssertEqual(layout.section(at: 375), 0)
+        XCTAssertEqual(layout.section(at: 376), 1)
         XCTAssertEqual(layout.section(at: 99_999), 1)
         XCTAssertNil(GridLayout.empty.section(at: 0))
     }

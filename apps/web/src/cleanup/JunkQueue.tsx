@@ -64,11 +64,11 @@ export function JunkQueue({ flag, onOpen, onDone, onItems }: { flag: ItemFlag; o
     });
 
   if (items === null) return <Spinner />;
-  if (items.length === 0) return <p className="py-16 text-center text-stone-400">Nothing put up as {label}.</p>;
+  if (items.length === 0) return <p className="py-16 text-center text-pencil">Nothing put up as {label}.</p>;
 
   return (
     <div>
-      <p className="pb-4 text-sm text-stone-400">
+      <p className="pb-4 text-sm text-pencil">
         Pick the ones to delete, or pick the ones that are fine and keep them. {items.length === QUEUE_PAGE ? `The first ${QUEUE_PAGE} are shown; more follow as these are settled.` : ''}
       </p>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
@@ -84,14 +84,14 @@ export function JunkQueue({ flag, onOpen, onDone, onItems }: { flag: ItemFlag; o
           </li>
         ))}
       </ul>
-      <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-end gap-3 bg-stone-950/90 py-4 backdrop-blur">
+      <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-end gap-3 border-t-[1.5px] border-ink bg-paper py-4">
         {error && <ErrorNote>{error}</ErrorNote>}
         <Button variant="ghost" disabled={busy} onClick={() => setPicked(picked.size === items.length ? new Set() : new Set(items.map((item) => item.id)))}>
           {picked.size === items.length ? 'Pick none' : 'Pick all'}
         </Button>
         {confirming ? (
           <>
-            <span className="text-sm text-stone-300">
+            <span className="text-sm text-pencil">
               Delete {picked.size} for everyone, originals too? This cannot be undone.
             </span>
             <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>

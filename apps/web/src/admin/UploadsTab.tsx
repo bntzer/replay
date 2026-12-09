@@ -45,8 +45,8 @@ function UploadRow({ upload, by }: { upload: Upload; by: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{upload.fileName}</p>
-          <p className="text-sm text-stone-400">
-            <span className={failed ? 'text-red-300' : ''}>{STATUS_LABEL[upload.status] ?? upload.status}</span> ·{' '}
+          <p className="text-sm text-pencil">
+            <span className={failed ? 'text-danger' : ''}>{STATUS_LABEL[upload.status] ?? upload.status}</span> ·{' '}
             {formatBytes(upload.bytes)} · {by} · {when(upload.createdAt)}
           </p>
         </div>
@@ -61,7 +61,7 @@ function UploadRow({ upload, by }: { upload: Upload; by: string }) {
           </Button>
         )}
       </div>
-      {failed && upload.failure && <p className="mt-1 text-sm text-stone-400">{upload.failure}</p>}
+      {failed && upload.failure && <p className="mt-1 text-sm text-pencil">{upload.failure}</p>}
       {error && (
         <div className="mt-2">
           <ErrorNote>{error}</ErrorNote>
@@ -95,16 +95,16 @@ export function UploadsTab() {
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (uploads === null) return <Spinner label="Loading uploads" />;
   if (uploads.length === 0) {
-    return <p className="py-12 text-center text-stone-400">Nothing is waiting or has failed. Everything sent so far is in the library.</p>;
+    return <p className="py-12 text-center text-pencil">Nothing is waiting or has failed. Everything sent so far is in the library.</p>;
   }
 
   return (
     <>
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-pencil">
         Files that are on their way in, and any that could not be added. A failed file is kept for a retry until it is
         removed here or by the person who sent it.
       </p>
-      <ul className="mt-2 divide-y divide-stone-800">
+      <ul className="mt-2 divide-y divide-ink/20">
         {uploads.map((upload) => (
           <UploadRow key={upload.id} upload={upload} by={memberNames.get(upload.uploadedBy) ?? 'A former member'} />
         ))}

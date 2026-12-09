@@ -15,6 +15,7 @@ struct PlayerView: UIViewControllerRepresentable {
         controller.canStartPictureInPictureAutomaticallyFromInline = true
         controller.updatesNowPlayingInfoCenter = true
         controller.videoGravity = .resizeAspect
+        controller.view.backgroundColor = UIColor(Theme.ink)
         return controller
     }
 

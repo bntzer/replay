@@ -8,7 +8,7 @@ import { db } from '../firebase.ts';
 import { UndoBar, type Done } from '../people/UndoBar.tsx';
 import { Page } from '../stream/StreamPage.tsx';
 import { useViewerParams } from '../stream/useViewerParams.ts';
-import { BackIcon } from '../ui.tsx';
+import { BackIcon, STICKER } from '../ui.tsx';
 import { Viewer } from '../viewer/Viewer.tsx';
 import { DateQueue } from './DateQueue.tsx';
 import { DuplicateQueue } from './DuplicateQueue.tsx';
@@ -33,9 +33,7 @@ function useCleanupSummary(libraryId: string): CleanupSummaryDoc | null {
   return summary;
 }
 
-const TAB_CLASS =
-  'rounded-full px-4 py-1.5 text-sm transition aria-[current=page]:bg-stone-100 aria-[current=page]:text-stone-950 ' +
-  'text-stone-300 hover:bg-stone-800 aria-[current=page]:hover:bg-stone-100';
+const TAB_CLASS = `${STICKER} rounded bg-label px-3 py-1 text-sm font-medium aria-[current=page]:-rotate-1 aria-[current=page]:bg-accent aria-[current=page]:text-white`;
 
 /**
  * Review queues for tidying the library: duplicates, junk, dates the faces
@@ -79,12 +77,12 @@ export function CleanupPage() {
   return (
     <Page>
       <div className="flex items-center gap-2 pt-4">
-        <Link to="/" aria-label="Back to all photos and videos" className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800">
+        <Link to="/" aria-label="Back to all photos and videos" className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-label/40">
           <BackIcon />
         </Link>
         <div>
-          <h1 className="font-display text-2xl font-semibold sm:text-3xl">Tidy up</h1>
-          <p className="text-sm text-stone-400">{summary ? 'Updated each night.' : 'Nothing has been looked at yet. The analysis puts things here as it goes.'}</p>
+          <h1 className="font-display text-3xl font-bold tracking-wide uppercase sm:text-4xl">Tidy up</h1>
+          <p className="text-sm text-pencil">{summary ? 'Updated each night.' : 'Nothing has been looked at yet. The analysis puts things here as it goes.'}</p>
         </div>
       </div>
 
@@ -104,7 +102,7 @@ export function CleanupPage() {
               type="button"
               aria-current={flag === name ? 'page' : undefined}
               onClick={() => go({ tab: 'junk', flag: name })}
-              className="rounded-lg px-3 py-1 text-xs text-stone-400 hover:text-stone-100 aria-[current=page]:bg-stone-800 aria-[current=page]:text-stone-100"
+              className="rounded-xs border border-ink/40 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-pencil hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-label aria-[current=page]:text-ink"
             >
               {FLAG_LABELS[name]} {summary?.flags[name] ? <span className="tabular-nums opacity-60">{summary.flags[name]!.toLocaleString()}</span> : null}
             </button>

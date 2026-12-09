@@ -10,7 +10,7 @@ export function FaceImage({ faceId, className = '', alt = '' }: { faceId: string
   const [failed, setFailed] = useState<string | null>(null);
   if (!faceId || !mediaToken || failed === faceId) {
     return (
-      <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`flex items-center justify-center bg-stone-800 text-stone-500 ${className}`}>
+      <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`flex items-center justify-center bg-raised text-paper/50 ${className}`}>
         <PeopleIcon className="size-1/3" />
       </div>
     );
@@ -23,7 +23,7 @@ export function FaceImage({ faceId, className = '', alt = '' }: { faceId: string
       decoding="async"
       draggable={false}
       onError={() => setFailed(faceId)}
-      className={`bg-stone-800 object-cover ${className}`}
+      className={`bg-raised object-cover ${className}`}
     />
   );
 }
@@ -71,7 +71,7 @@ export function FaceInPhoto({ face, className = '' }: { face: PlacedFace; classN
   if (face.frameSec !== null || failed || !mediaToken) return <FaceImage faceId={face.id} className={className} />;
   const placed = size ? windowOnto(face.box, size) : null;
   return (
-    <div className={`relative overflow-hidden bg-stone-800 ${className}`}>
+    <div className={`relative overflow-hidden bg-raised ${className}`}>
       <img
         src={screenUrl(mediaToken, libraryId, face.itemId)}
         alt=""
@@ -84,7 +84,7 @@ export function FaceInPhoto({ face, className = '' }: { face: PlacedFace; classN
         style={placed?.photo ?? { visibility: 'hidden' }}
       />
       {placed && (
-        <span aria-hidden className="absolute rounded-md border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" style={placed.face} />
+        <span aria-hidden className="absolute rounded-xs border-2 border-label shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" style={placed.face} />
       )}
     </div>
   );
@@ -100,14 +100,14 @@ export function FacePhoto({ face, label, onClose }: { face: PlacedFace; label: s
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 p-4">
+    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink/90 p-4">
       {mediaToken && (
         <div className="relative max-h-[80vh] max-w-full" onClick={(event) => event.stopPropagation()}>
-          <img src={screenUrl(mediaToken, libraryId, face.itemId)} alt={label} className="block max-h-[80vh] max-w-full rounded-lg object-contain" />
+          <img src={screenUrl(mediaToken, libraryId, face.itemId)} alt={label} className="block max-h-[80vh] max-w-full rounded border-[1.5px] border-paper/40 object-contain" />
           {face.frameSec === null && (
             <span
               aria-hidden
-              className="absolute rounded-md border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
+              className="absolute rounded-xs border-2 border-label shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
               style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
             />
           )}

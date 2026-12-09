@@ -30,7 +30,7 @@ function usePeopleReview(libraryId: string): PeopleReviewDoc | null {
 }
 
 function Heading({ children }: { children: string }) {
-  return <h2 className="pb-3 text-sm font-medium text-stone-400">{children}</h2>;
+  return <h2 className="pb-3 font-display text-xl font-bold tracking-wide uppercase">{children}</h2>;
 }
 
 /** Keeping people tidy: likely doubles, faces that look out of place, and big groups nobody has named. */
@@ -85,13 +85,13 @@ export function PeopleQueue({ onDone }: { onDone: (done: Done) => void }) {
             const [into, from] = weight(a) >= weight(b) ? [a, b] : [b, a];
             const key = `${a}|${b}`;
             return (
-              <li key={key} className="flex flex-wrap items-center gap-3 rounded-xl bg-stone-900/60 p-3">
+              <li key={key} className="flex flex-wrap items-center gap-3 rounded-md border-[1.5px] border-ink bg-page p-3 shadow-hard-sm">
                 {[into, from].map((id) => (
-                  <Link key={id} to={`/people/${id}`} className="flex items-center gap-2 hover:text-amber-300">
-                    <FaceImage faceId={people[id]!.coverFaceId} className="size-12 rounded-full" />
+                  <Link key={id} to={`/people/${id}`} className="flex items-center gap-2 hover:text-accent">
+                    <FaceImage faceId={people[id]!.coverFaceId} className="size-12 rounded border border-ink" />
                     <span className="text-sm">
                       {personLabel(people[id])}
-                      <span className="block text-xs text-stone-500">{people[id]!.count.toLocaleString()} photos</span>
+                      <span className="block text-xs text-pencil">{people[id]!.count.toLocaleString()} photos</span>
                     </span>
                   </Link>
                 ))}
@@ -120,9 +120,9 @@ export function PeopleQueue({ onDone }: { onDone: (done: Done) => void }) {
             {outliers.map(({ personId, faceId }) => {
               const name = personLabel(people[personId]);
               return (
-                <li key={faceId} className="rounded-xl bg-stone-900/60 p-2">
-                  <FaceImage faceId={faceId} className="aspect-square w-full rounded-lg" />
-                  <p className="truncate pt-1.5 text-center text-xs text-stone-300">{name}?</p>
+                <li key={faceId} className="rounded-md border-[1.5px] border-ink bg-page p-2 shadow-hard-sm">
+                  <FaceImage faceId={faceId} className="aspect-square w-full rounded border border-ink" />
+                  <p className="truncate pt-1.5 text-center text-xs text-pencil">{name}?</p>
                   <div className="flex gap-1 pt-1.5">
                     <Button className="flex-1 px-2" disabled={busy !== null} onClick={() => act(faceId, () => rejectFaces({ libraryId, personId, faceIds: [faceId] }), `Taken off ${name}.`)}>
                       No
@@ -145,8 +145,8 @@ export function PeopleQueue({ onDone }: { onDone: (done: Done) => void }) {
             {big.map((person) => (
               <li key={person.id}>
                 <Link to={`/people/${person.id}`} className="group block text-center">
-                  <FaceImage faceId={person.coverFaceId} className="aspect-square w-full rounded-full" />
-                  <span className="block pt-1.5 text-xs text-stone-400 group-hover:text-amber-300">Name these {person.count.toLocaleString()}</span>
+                  <FaceImage faceId={person.coverFaceId} className="aspect-square w-full rounded border-[1.5px] border-ink shadow-hard-sm group-hover:border-accent" />
+                  <span className="block pt-1.5 text-xs text-pencil group-hover:text-accent">Name these {person.count.toLocaleString()}</span>
                 </Link>
               </li>
             ))}
@@ -156,7 +156,7 @@ export function PeopleQueue({ onDone }: { onDone: (done: Done) => void }) {
 
       {small.length > 0 && (
         <section className="flex flex-wrap items-center gap-3">
-          <p className="flex-1 text-sm text-stone-400">
+          <p className="flex-1 text-sm text-pencil">
             {small.length.toLocaleString()} unnamed groups are in only one or two photos: mostly strangers in the background. Hidden, they leave the People page but stay
             in the photos.
           </p>

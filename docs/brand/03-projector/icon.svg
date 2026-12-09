@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon" style="--icon-bg:#0b1020; --icon-fg:#f5efe0; --icon-accent:#4f9a9e">
+  <!-- Projector: one film frame, lit from below-left by a teal beam. No play triangle; the beam is the verb. -->
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0.6" y2="0.3">
+      <stop offset="0" style="stop-color: var(--icon-accent)" stop-opacity="0.95"/>
+      <stop offset="0.55" style="stop-color: var(--icon-accent)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color: var(--icon-accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <polygon points="118,952 282,316 760,316" fill="url(#beam)"/>
+  <circle cx="126" cy="936" r="30" style="fill: var(--icon-accent)"/>
+  <rect x="282" y="308" width="460" height="376" rx="30" style="fill: var(--icon-fg)"/>
+  <rect x="312" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="312" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="356" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+  <rect x="682" y="580" width="30" height="56" rx="8" style="fill: var(--icon-bg)"/>
+</svg>

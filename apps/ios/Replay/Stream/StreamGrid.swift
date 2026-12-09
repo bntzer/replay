@@ -355,7 +355,8 @@ private struct SectionTitle: View {
 
     var body: some View {
         Text(text)
-            .font(.system(.title2, design: .serif).weight(.semibold))
+            .displayType(.title)
+            .foregroundStyle(Theme.ink)
             .lineLimit(1)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             .padding(.horizontal, 12)
@@ -375,8 +376,8 @@ private struct GroupCaption: View {
             if date.datePrecision == .day, let takenAt = date.takenAt {
                 // The month and year are in the section's title above.
                 Text(Dates.formatDay(takenAt))
-                    .fontWeight(.medium)
-                    .foregroundStyle(.primary)
+                    .osd(11, relativeTo: .footnote)
+                    .foregroundStyle(Theme.ink)
                     .layoutPriority(1)
             }
             if let event {
@@ -386,11 +387,11 @@ private struct GroupCaption: View {
                     Text(event).lineLimit(1).truncationMode(.tail)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.pencil)
                 .accessibilityHint("Shows everything from this event")
             }
         }
-        .font(.subheadline)
+        .font(.brand(.subheadline))
         .lineLimit(1)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .padding(.horizontal, 12)
@@ -430,7 +431,10 @@ private struct PlaceholderRow: View {
     var body: some View {
         HStack(spacing: GridLayout.gap) {
             ForEach(0..<cells, id: \.self) { _ in
-                Theme.surface.opacity(0.6).frame(width: size, height: size)
+                RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(Theme.ink.opacity(0.35), style: StrokeStyle(lineWidth: Theme.line, dash: [4, 3]))
+                    .background(Theme.page.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
+                    .frame(width: size, height: size)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

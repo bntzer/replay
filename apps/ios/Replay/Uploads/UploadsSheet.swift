@@ -72,21 +72,21 @@ struct UploadsSheet: View {
                             HStack(spacing: 12) {
                                 ProgressView()
                                 Text("Getting \(queue.preparing) \(queue.preparing == 1 ? "file" : "files") ready to send")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .font(.brand(.subheadline))
+                                    .foregroundStyle(Theme.pencil)
                             }
-                            .listRowBackground(Theme.surface)
+                            .pageRow()
                         }
                         ForEach(entries) { entry in
                             UploadRow(entry: entry, hold: queue.hold, libraryID: library.libraryID)
-                                .listRowBackground(Theme.surface)
+                                .pageRow()
                         }
                     } footer: {
                         if sending || queue.preparing > 0 { Text(footnote) }
                     }
                 }
                 .scrollContentBackground(.hidden)
-                .background(Theme.background)
+                .background(Theme.paper)
                 .overlay {
                     if entries.isEmpty, queue.preparing == 0 {
                         ContentUnavailableView(
@@ -110,6 +110,7 @@ struct UploadsSheet: View {
                 }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 
@@ -138,16 +139,20 @@ private struct UploadRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.fileName).font(.subheadline).lineLimit(1).truncationMode(.middle)
-                    Text(UploadRules.detail(entry, hold: hold))
-                        .font(.caption)
-                        .foregroundStyle(entry.state.isProblem ? Theme.danger : entry.state == .ready ? Color.green : Color.secondary)
+                    Text(entry.fileName).font(.brand(.subheadline)).lineLimit(1).truncationMode(.middle)
+                    HStack(spacing: 4) {
+                        if entry.state == .ready {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.cyan).accessibilityHidden(true)
+                        }
+                        Text(UploadRules.detail(entry, hold: hold))
+                            .foregroundStyle(entry.state.isProblem ? Theme.danger : Theme.pencil)
+                    }
+                    .font(.brand(.caption))
                 }
                 Spacer(minLength: 0)
                 if entry.state.isProblem, entry.canRetry {
                     Button("Try again") { queue.retry(entry.key, libraryID: libraryID) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(StickerButtonStyle(wide: false))
                 }
                 if entry.state.isRemovable {
                     Button {
@@ -156,21 +161,37 @@ private struct UploadRow: View {
                         Image(systemName: "xmark").font(.footnote.weight(.semibold)).frame(width: 32, height: 32)
                     }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.pencil)
                     .accessibilityLabel(entry.state == .uploading || entry.state == .waiting ? "Cancel \(entry.fileName)" : "Dismiss \(entry.fileName)")
                 }
             }
             if entry.state == .uploading {
-                ProgressView(value: entry.progress)
+                ProgressBar(value: entry.progress)
                     .accessibilityLabel("\(entry.fileName): \(entry.state.label)")
             } else if entry.state == .processing {
                 PulsingBar().accessibilityLabel("\(entry.fileName): \(entry.state.label)")
             }
             if entry.state.isProblem, let failure = entry.failure {
-                Text(failure).font(.caption).foregroundStyle(.secondary)
+                Text(failure).font(.brand(.caption)).foregroundStyle(Theme.pencil)
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Red filling a mustard track.
+private struct ProgressBar: View {
+    let value: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            Theme.accent.frame(width: proxy.size.width * min(1, max(0, value)))
+        }
+        .frame(height: 6)
+        .background(Theme.label)
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1))
+        .accessibilityValue(Text(min(1, max(0, value)), format: .percent.precision(.fractionLength(0))))
     }
 }
 
@@ -181,8 +202,10 @@ private struct PulsingBar: View {
     var body: some View {
         Capsule()
             .fill(Theme.accent)
-            .frame(height: 4)
+            .frame(height: 6)
             .opacity(dim ? 0.35 : 1)
+            .background(Theme.label, in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1))
             .animation(.easeInOut(duration: 1).repeatForever(autoreverses: true), value: dim)
             .onAppear { dim = true }
             .accessibilityAddTraits(.updatesFrequently)

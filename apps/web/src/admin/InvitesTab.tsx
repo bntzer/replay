@@ -45,11 +45,11 @@ function InviteRow({ invite }: { invite: Invite }) {
     <li className="flex flex-wrap items-center gap-3 py-4">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{invite.label || 'Unnamed invite'}</p>
-        <p className="text-sm text-stone-400">
+        <p className="text-sm text-pencil">
           {used ? (
             `Used ${formatDay(invite.redeemedAt)}`
           ) : expired ? (
-            <span className="text-red-300">Expired {formatDay(invite.expiresAt)}</span>
+            <span className="text-danger">Expired {formatDay(invite.expiresAt)}</span>
           ) : (
             `Not used yet · expires ${formatDay(invite.expiresAt)}`
           )}
@@ -131,9 +131,9 @@ export function InvitesTab() {
 
   return (
     <div>
-      <form onSubmit={create} className="flex flex-wrap items-end gap-3 rounded-xl bg-stone-900 p-4">
+      <form onSubmit={create} className="flex flex-wrap items-end gap-3 rounded-md border-[1.5px] border-ink bg-page p-4 shadow-hard">
         <label className="min-w-48 flex-1 text-sm">
-          <span className="mb-1 block text-stone-400">Who is it for?</span>
+          <span className="mb-1 block text-pencil">Who is it for?</span>
           <Input
             required
             maxLength={INVITE_LABEL_MAX_LENGTH}
@@ -143,7 +143,7 @@ export function InvitesTab() {
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-stone-400">Expires in</span>
+          <span className="mb-1 block text-pencil">Expires in</span>
           <select value={days} onChange={(event) => setDays(Number(event.target.value))} className={INPUT_CLASS}>
             {EXPIRY_CHOICES.map((choice) => (
               <option key={choice.days} value={choice.days}>
@@ -156,7 +156,7 @@ export function InvitesTab() {
           Create invite
         </Button>
       </form>
-      <p className="mt-3 text-sm text-stone-500">
+      <p className="mt-3 text-sm text-pencil">
         Each link works once and lets one person into {library?.name ?? 'this library'}, where they can see everything
         and add their own photos and videos. They sign in with Google, Apple or their email.
       </p>
@@ -166,9 +166,9 @@ export function InvitesTab() {
       {invites === null ? (
         !error && <Spinner label="Loading invites" />
       ) : invites.length === 0 ? (
-        <p className="py-12 text-center text-stone-400">No invites yet.</p>
+        <p className="py-12 text-center text-pencil">No invites yet.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-stone-800">
+        <ul className="mt-2 divide-y divide-ink/20">
           {invites.map((invite) => (
             <InviteRow key={invite.code} invite={invite} />
           ))}

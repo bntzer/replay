@@ -41,8 +41,8 @@ struct PhotoPage: View {
             if image == nil {
                 if failed {
                     Text("This photo could not be loaded. Check your connection.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.brand(.subheadline))
+                        .foregroundStyle(Theme.paper.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .padding(32)
                 } else {
@@ -81,11 +81,11 @@ struct PhotoPage: View {
             moving ? stopMotion() : startMotion()
         } label: {
             Label("LIVE", systemImage: "livephoto")
-                .font(.caption.weight(.semibold))
-                .padding(.vertical, 5)
-                .padding(.horizontal, 9)
-                .background(.black.opacity(0.55), in: Capsule())
-                .foregroundStyle(.white)
+                .osd(11)
+                .padding(.vertical, 4)
+                .padding(.horizontal, 8)
+                .foregroundStyle(Theme.ink)
+                .sticker(cornerRadius: 3, fill: moving ? Theme.paper : Theme.label, shadow: 1.5)
         }
         .accessibilityLabel(moving ? "Stop the Live Photo" : "Play the Live Photo")
     }
@@ -245,7 +245,7 @@ struct ZoomablePhoto: UIViewRepresentable {
             showsHorizontalScrollIndicator = false
             contentInsetAdjustmentBehavior = .never
             decelerationRate = .fast
-            backgroundColor = .black
+            backgroundColor = UIColor(Theme.ink)
             imageView.contentMode = .scaleAspectFit
             imageView.clipsToBounds = true
             addSubview(imageView)

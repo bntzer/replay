@@ -14,7 +14,7 @@ struct SignInView: View {
                 VStack(spacing: 10) {
                     Wordmark(size: 52)
                     Text("Your family’s photos and videos, all in one place.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.pencil)
                 }
                 .padding(.top, 72)
 
@@ -27,8 +27,8 @@ struct SignInView: View {
                 if let errorMessage { ErrorNote(message: errorMessage) }
 
                 Text("Replay is private. You need an invite to get in.")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
+                    .font(.brand(.footnote))
+                    .foregroundStyle(Theme.pencil)
             }
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
@@ -48,11 +48,8 @@ struct SignInView: View {
                         Image("GoogleLogo").resizable().frame(width: 18, height: 18)
                         Text("Continue with Google")
                     }
-                    .font(.system(size: 19, weight: .medium))
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 10))
-                    .foregroundStyle(.black)
                 }
+                .buttonStyle(StickerButtonStyle())
             }
 
             SignInWithAppleButton(.continue) { request in
@@ -62,14 +59,16 @@ struct SignInView: View {
             }
             .signInWithAppleButtonStyle(.white)
             .frame(height: 50)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.ink, lineWidth: Theme.line))
+            .background(RoundedRectangle(cornerRadius: 6).fill(Theme.ink).offset(x: 2, y: 2))
 
             HStack(spacing: 12) {
                 Rectangle().frame(height: 1)
-                Text("or").font(.footnote)
+                Text("or").osd(11)
                 Rectangle().frame(height: 1)
             }
-            .foregroundStyle(.quaternary)
+            .foregroundStyle(Theme.pencil)
             .padding(.vertical, 6)
 
             TextField("Email address", text: $email)
@@ -82,7 +81,7 @@ struct SignInView: View {
                 .modifier(FieldStyle())
 
             Button("Email me a sign-in link", action: sendLink)
-                .buttonStyle(WideButtonStyle())
+                .buttonStyle(StickerButtonStyle())
                 .disabled(!isEmailPlausible)
         }
     }
@@ -90,18 +89,18 @@ struct SignInView: View {
     private func checkYourEmail(sentTo: String) -> some View {
         VStack(spacing: 16) {
             VStack(spacing: 8) {
-                Text("Check your email").font(.headline)
-                Text("We sent a sign-in link to \(Text(sentTo).foregroundStyle(.primary)). Open it on this device.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Text("Check your email").displayType(.title2).foregroundStyle(Theme.ink)
+                Text("We sent a sign-in link to \(Text(sentTo).foregroundStyle(Theme.ink)). Open it on this device.")
+                    .font(.brand(.subheadline))
+                    .foregroundStyle(Theme.pencil)
                     .multilineTextAlignment(.center)
             }
 
             // For when the link opens a browser instead of the app.
             VStack(alignment: .leading, spacing: 10) {
                 Text("If the link does not open Replay, copy it from the email and paste it here.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.brand(.footnote))
+                    .foregroundStyle(Theme.pencil)
                 TextField("Paste the sign-in link", text: $pastedLink)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -109,7 +108,7 @@ struct SignInView: View {
                 Button("Sign in") {
                     attempt { try await auth.completeEmailSignIn(link: pastedLink) }
                 }
-                .buttonStyle(WideButtonStyle(prominent: true))
+                .buttonStyle(StickerButtonStyle(.primary))
                 .disabled(pastedLink.trimmingCharacters(in: .whitespaces).isEmpty)
             }
 
@@ -121,7 +120,7 @@ struct SignInView: View {
             .padding(.top, 4)
         }
         .padding(20)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .panel()
     }
 
     private var trimmedEmail: String { email.trimmingCharacters(in: .whitespaces) }

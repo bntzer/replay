@@ -1,0 +1,34 @@
+/* Kodachrome: ink borders, hard shadows, sticker chips, camcorder OSD. */
+:root {
+  --display-tracking: 0.02em;
+  --display-transform: uppercase;
+  --tile-gap: 8px;
+  --tile-border: 1.5px solid #1f1a17;
+  --tile-shadow: 2px 2px 0 #1f1a17;
+  --face-radius: 4px;
+}
+.page-head { border-bottom: 1.5px solid var(--text); }
+.chip { border-radius: 4px; background: var(--field); color: var(--text); border: 1.5px solid var(--text); box-shadow: 1.5px 1.5px 0 var(--text); }
+.chip.active { background: var(--accent); color: #fff; transform: rotate(-1deg); }
+.chip.person i { background: var(--accent-deep); border: 1.5px solid var(--text); }
+.btn { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.btn.prominent { color: #fff; }
+.field { border: 1.5px solid var(--text); background: var(--surface); }
+.tile .dur { background: none; font-weight: 700; text-shadow: 0 0 2px #000, 0 0 2px #000; letter-spacing: 0.04em; }
+.tile.selected { outline: 2.5px solid var(--accent); outline-offset: -2.5px; }
+.tile .pick { border-color: var(--text); }
+.continue .thumb { border: 1.5px solid var(--text); }
+.continue .thumb::after { background: var(--accent); }
+.year-rail { font-family: var(--font-mono); font-size: 8pt; }
+.year-rail .y { padding: 0.02in 0.08in; background: var(--field); border: 1.5px solid var(--text); border-radius: 3px; color: var(--text); }
+.year-rail .y.active { background: var(--accent); color: #fff; font-size: 8pt; }
+.scrubber { background: var(--text); height: 6px; border: 1.5px solid var(--text); border-radius: 0; }
+.scrubber .fill { background: var(--accent); border-radius: 0; }
+.scrubber .head { border-radius: 2px; background: var(--field); border: 1.5px solid var(--text); width: 10px; height: 16px; }
+.error-note { border: 1.5px solid var(--danger); }
+.swatch { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.frame { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--text); }
+.screens .shot { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--text); border-radius: 8px; }
+.caption, .continue .sub, .timecode { font-family: var(--font-mono); }
+.font-card, .card { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.upload-row .bar::after { background: var(--accent); }

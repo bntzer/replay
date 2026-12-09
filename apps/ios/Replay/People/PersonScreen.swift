@@ -101,8 +101,7 @@ struct PersonScreen: View {
             VStack(alignment: .leading, spacing: 8) {
                 if !named {
                     Button("Who is this?") { sheet = .name }
-                        .buttonStyle(.borderedProminent)
-                        .foregroundStyle(.black)
+                        .buttonStyle(StickerButtonStyle(.primary, wide: false))
                 }
                 HStack(spacing: 8) {
                     Button(named ? "Check faces" : "Check these") { sheet = .review }
@@ -113,10 +112,14 @@ struct PersonScreen: View {
                         }
                     } label: {
                         Label("More", systemImage: "ellipsis")
+                            .font(.brand(.body, weight: .medium))
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .sticker(cornerRadius: 6)
                     }
                 }
-                .buttonStyle(.bordered)
-                .font(.subheadline)
+                .buttonStyle(StickerButtonStyle(wide: false))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,7 +154,7 @@ private struct EditPersonSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaperForm {
                 if let errorMessage {
                     Section { ErrorNote(message: errorMessage).listRowInsets(EdgeInsets()) }
                 }
@@ -184,6 +187,7 @@ private struct EditPersonSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(saving ? "Saving…" : "Save", action: save).disabled(saving) }
             }
         }
+        .paperSheet()
         .presentationDetents([.large])
     }
 
@@ -236,8 +240,8 @@ private struct NamePersonSheet: View {
                         ? "Merge \(label) into someone else, when they are the same person. Their faces move across and \(label) goes. It can be undone."
                         : "Type a new name, or choose someone already here to put these faces with them."
                 )
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.brand(.subheadline))
+                .foregroundStyle(Theme.pencil)
                 NameField(exclude: personID, placeholder: merge ? "Merge into…" : "Who is this?", submitLabel: merge ? "Merge" : "Save", onPick: pick)
                 if let errorMessage { ErrorNote(message: errorMessage) }
                 Spacer(minLength: 0)
@@ -249,6 +253,7 @@ private struct NamePersonSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 
@@ -301,15 +306,15 @@ private struct ReviewFacesSheet: View {
                 if let faces {
                     if faces.isEmpty {
                         Text("Nothing to check. Every face put with \(name) has been looked at.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.pencil)
                             .multilineTextAlignment(.center)
                             .padding(40)
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 14) {
                                 Text("Tap any that are not \(name), then save. The rest are taken to be them.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .font(.brand(.subheadline))
+                                    .foregroundStyle(Theme.pencil)
                                 if let errorMessage { ErrorNote(message: errorMessage) }
                                 LazyVGrid(columns: columns, spacing: 10) {
                                     ForEach(batch) { face in
@@ -320,11 +325,14 @@ private struct ReviewFacesSheet: View {
                                                 .aspectRatio(1, contentMode: .fit)
                                                 .overlay {
                                                     if notThem.contains(face.id) {
-                                                        Circle().fill(.black.opacity(0.55))
+                                                        RoundedRectangle(cornerRadius: 3).fill(Theme.paper.opacity(0.6))
                                                         Image(systemName: "xmark").font(.title2.weight(.bold)).foregroundStyle(Theme.danger)
                                                     }
                                                 }
-                                                .overlay(Circle().strokeBorder(notThem.contains(face.id) ? Theme.danger : .clear, lineWidth: 3))
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 3)
+                                                        .strokeBorder(notThem.contains(face.id) ? Theme.danger : .clear, lineWidth: 3)
+                                                )
                                         }
                                         .buttonStyle(.plain)
                                         .accessibilityLabel(notThem.contains(face.id) ? "Not \(name)" : name)
@@ -349,6 +357,7 @@ private struct ReviewFacesSheet: View {
                 }
             }
         }
+        .paperSheet()
         .task(id: personID) {
             let listener = library.listen(toFacesToCheck: personID) { faces = $0 ?? [] }
             defer { listener.remove() }

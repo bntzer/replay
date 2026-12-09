@@ -43,7 +43,7 @@ struct EditItemSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaperForm {
                 // First, so that it is in view however little of the sheet is showing.
                 if let errorMessage {
                     Section { ErrorNote(message: errorMessage).listRowInsets(EdgeInsets()) }
@@ -68,7 +68,7 @@ struct EditItemSheet: View {
                             event = suggestion.name
                             eventFocused = false
                         }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.pencil)
                     }
                 }
                 Section {
@@ -95,6 +95,7 @@ struct EditItemSheet: View {
             }
             .interactiveDismissDisabled(saving)
         }
+        .paperSheet()
         .presentationDetents([.medium, .large])
     }
 

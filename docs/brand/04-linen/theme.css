@@ -1,0 +1,41 @@
+/* Linen: soft shadows, photo corners, big year tabs, handwritten captions. */
+:root {
+  --display-tracking: -0.02em;
+  --tile-gap: 10px;
+  --face-radius: 14px;
+}
+.page-head .section, .section-title, .cover .tagline { font-weight: 800; }
+.wordmark:not(.lockup) { position: relative; display: inline-block; }
+.wordmark:not(.lockup)::after { content: ""; position: absolute; right: -0.05em; bottom: -0.02em; width: 0.16em; height: 0.16em; border-radius: 50%; background: var(--accent); }
+.lockup.wordmark span { position: relative; }
+.lockup.wordmark span::after { content: ""; position: absolute; right: -0.05em; bottom: -0.02em; width: 0.16em; height: 0.16em; border-radius: 50%; background: var(--accent); }
+.caption { font-family: var(--font-accent); font-size: 12pt; color: var(--muted); }
+.continue .sub { font-family: var(--font-body); }
+.tile { border-radius: var(--tile-radius); }
+.tile.selected { outline: none; }
+.tile.selected::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg, var(--accent-deep) 0 9px, transparent 9px) 0 0 / 22px 22px no-repeat,
+    linear-gradient(225deg, var(--accent-deep) 0 9px, transparent 9px) 100% 0 / 22px 22px no-repeat,
+    linear-gradient(45deg, var(--accent-deep) 0 9px, transparent 9px) 0 100% / 22px 22px no-repeat,
+    linear-gradient(315deg, var(--accent-deep) 0 9px, transparent 9px) 100% 100% / 22px 22px no-repeat;
+}
+.tile .pick { display: none; }
+.chip { border-radius: 999px; }
+.chip.active { color: #fff; }
+.chip.person i { background: var(--accent-deep); }
+.year-rail { font-family: var(--font-body); font-weight: 700; font-size: 10pt; }
+.year-rail .y { padding: 0.07in 0.16in; background: var(--field); border-radius: 12px; color: var(--text); }
+.year-rail .y.active { background: var(--accent); color: #fff; font-size: 10pt; }
+.btn, .card, .font-card, .continue, .selection-bar, .frame, .tile, .face-grid .face, .screens .shot, .swatch { filter: var(--drop); }
+.btn.prominent { color: #fff; }
+.field { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--field); }
+.scrubber { height: 6px; border-radius: 3px; }
+.scrubber .fill { background: var(--accent); border-radius: 3px; }
+.scrubber .head { width: 16px; height: 16px; }
+.continue .thumb::after { background: var(--accent); }
+.upload-row .bar::after { background: var(--accent-deep); }
+.face-grid .face { background-color: var(--surface); }
+.screens .shot { border: none; }

@@ -51,7 +51,7 @@ struct ItemsScreen: View {
                     VStack(spacing: 0) {
                         if let extra { extra }
                         Text(empty)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.pencil)
                             .multilineTextAlignment(.center)
                             .padding(40)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -75,7 +75,7 @@ struct ItemsScreen: View {
                         )
                         .ignoresSafeArea()
                         if sections.isEmpty {
-                            Text(filter.noneMessage).foregroundStyle(.secondary)
+                            Text(filter.noneMessage).foregroundStyle(Theme.pencil)
                         }
                     }
                 }
@@ -83,11 +83,10 @@ struct ItemsScreen: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.paper.ignoresSafeArea())
         .navigationTitle(selection.active ? "Pick" : title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(selection.active)
-        .toolbarBackground(Theme.background, for: .navigationBar)
         .toolbar {
             if items?.isEmpty == false {
                 Button(selection.active ? "Done" : "Pick") {
@@ -120,7 +119,7 @@ struct ItemsScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !subtitle.isEmpty {
-                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+                Text(subtitle).font(.brand(.footnote)).foregroundStyle(Theme.pencil)
             }
             if let extra { extra }
             KindFilterControl(filter: $filter)

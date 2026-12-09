@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Replay brand guide · 02 Kodachrome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../shared/guide.css">
+<style>
+:root {
+  --bg: #f4ecd8;
+  --surface: #fbf6e9;
+  --field: #e0a526;
+  --accent: #c8321e;
+  --accent-deep: #5fa8b5;
+  --text: #1f1a17;
+  --muted: #6a5f54;
+  --danger: #b3261e;
+  --on-accent: #ffffff;
+  --font-display: 'Barlow Condensed', Impact, sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-accent: 'Barlow Condensed', Impact, sans-serif;
+  --wordmark-weight: 700;
+  --wordmark-tracking: 0.04em;
+  --wordmark-transform: uppercase;
+  --wordmark-color: #c8321e;
+  --radius: 6px;
+  --tile-radius: 4px;
+  --border: 1.5px solid #1f1a17;
+  --shadow: 2px 2px 0 #1f1a17;
+  --drop: none;
+  --ph: linear-gradient(135deg, color-mix(in srgb, var(--muted) 35%, var(--surface)), color-mix(in srgb, var(--muted) 70%, var(--surface)));
+  --light-bg: #f4ecd8;
+  --dark-bg: #0f0f10;
+  --icon-bg:#f4ecd8; --icon-fg:#1f1a17; --icon-accent:#c8321e; --icon-label:#e0a526; --icon-paper:#fbf6e9
+}</style>
+<style>
+/* Kodachrome: ink borders, hard shadows, sticker chips, camcorder OSD. */
+:root {
+  --display-tracking: 0.02em;
+  --display-transform: uppercase;
+  --tile-gap: 8px;
+  --tile-border: 1.5px solid #1f1a17;
+  --tile-shadow: 2px 2px 0 #1f1a17;
+  --face-radius: 4px;
+}
+.page-head { border-bottom: 1.5px solid var(--text); }
+.chip { border-radius: 4px; background: var(--field); color: var(--text); border: 1.5px solid var(--text); box-shadow: 1.5px 1.5px 0 var(--text); }
+.chip.active { background: var(--accent); color: #fff; transform: rotate(-1deg); }
+.chip.person i { background: var(--accent-deep); border: 1.5px solid var(--text); }
+.btn { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.btn.prominent { color: #fff; }
+.field { border: 1.5px solid var(--text); background: var(--surface); }
+.tile .dur { background: none; font-weight: 700; text-shadow: 0 0 2px #000, 0 0 2px #000; letter-spacing: 0.04em; }
+.tile.selected { outline: 2.5px solid var(--accent); outline-offset: -2.5px; }
+.tile .pick { border-color: var(--text); }
+.continue .thumb { border: 1.5px solid var(--text); }
+.continue .thumb::after { background: var(--accent); }
+.year-rail { font-family: var(--font-mono); font-size: 8pt; }
+.year-rail .y { padding: 0.02in 0.08in; background: var(--field); border: 1.5px solid var(--text); border-radius: 3px; color: var(--text); }
+.year-rail .y.active { background: var(--accent); color: #fff; font-size: 8pt; }
+.scrubber { background: var(--text); height: 6px; border: 1.5px solid var(--text); border-radius: 0; }
+.scrubber .fill { background: var(--accent); border-radius: 0; }
+.scrubber .head { border-radius: 2px; background: var(--field); border: 1.5px solid var(--text); width: 10px; height: 16px; }
+.error-note { border: 1.5px solid var(--danger); }
+.swatch { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.frame { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--text); }
+.screens .shot { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--text); border-radius: 8px; }
+.caption, .continue .sub, .timecode { font-family: var(--font-mono); }
+.font-card, .card { border: 1.5px solid var(--text); box-shadow: 2px 2px 0 var(--text); }
+.upload-row .bar::after { background: var(--accent); }
+
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="meta"><span>REPLAY BRAND GUIDE</span><span>DIRECTION 02 · KODACHROME</span></div>
+  <div class="hero">
+    <div class="icon-wrap " style="width:2.6in;height:2.6in"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></div>
+    <div>
+      <div class="number">Analog nostalgia, on paper</div>
+      <div class="wordmark" style="font-size:64pt;margin:0.1in 0 0.05in">REPLAY</div>
+      <div class="tagline">Rewind, labelled.</div>
+    </div>
+  </div>
+  <div class="meta"><span>Playful · Tactile · Dated (on purpose)</span><span>December 2026</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Concept and personality</h2><span class="crumb">Who Replay is in this direction</span></div>
+  <div class="body cols cols-12">
+    <div class="stack">
+      <div>
+        <h3>Three words</h3>
+        <div style="font-family:var(--font-display);font-size:26pt;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none)">Playful<br>Tactile<br>Dated (on purpose)</div>
+      </div>
+      <div>
+        <h3>Concept</h3>
+        <p>Kodachrome treats the archive like a shoebox of labelled tapes and slide carousels. Cream paper instead of a dark room, a red-mustard-cyan trio pulled from 1970s film packaging, and a camcorder on-screen-display mono for every date and duration. Chips look like sticker labels. Tiles have thin ink borders like prints on an album page.</p>
+      </div>
+      <div>
+        <h3>Voice</h3>
+        <p class="small" style="color:var(--text)">Sounds like a handwritten label on a tape spine. Lowercase where allowed, short and specific: &quot;xmas 1998 · tape 3&quot;. Dates are always visible; a memory without a date is the exception, not the default.</p>
+      </div>
+    </div>
+    <div class="stack" style="gap:0.12in">
+      <div class="frame wide"><img class="fill" src="images/moodboard.png" alt="Mood board"></div>
+      <div>
+        <h3 style="margin-top:0.08in">Say / avoid</h3>
+        <div class="say-avoid">
+          <div><div class="q say">xmas 1998 · tape 3</div><div class="q say">JUL 4 1996 00:12:41</div><div class="q say">no date. label it?</div></div>
+          <div><div class="q avoid">Your cherished moments</div><div class="q avoid">AI-powered memories</div><div class="q avoid">Something went wrong</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Concept</span><span>02 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">App icon</h2><span class="crumb">Master, iOS variants, clear space</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div style="display:flex;gap:0.3in;align-items:flex-start">
+        <div class="frame" style="width:2.1in;height:2.1in;flex:none;border-radius:22.37%"><img class="fill" src="images/icon-hero.png" alt="Icon hero render"></div>
+        <div>
+          <h3>Concept</h3>
+          <p class="small" style="color:var(--text)">A cassette window: rounded rectangle with two reel circles, a red play triangle between them, on a mustard sticker with an ink border. The tape, not the film reel, because Replay is about home video.</p>
+          <h3 style="margin-top:0.15in">Master</h3>
+          <p class="small">1024 × 1024, no alpha, corners square. iOS applies the squircle mask. Left: generated hero render. Right: the vector master as iOS shows it in light, dark and tinted modes.</p>
+        </div>
+      </div>
+      <div>
+        <h3>Do not</h3>
+        <div class="dont">Do not render the reels with realistic tape</div><div class="dont">Do not drop the ink border</div><div class="dont">Do not use red on cream without the mustard label behind it</div>
+      </div>
+      <div>
+        <h3>Clear space</h3>
+        <div style="display:flex;gap:0.3in;align-items:center">
+          <div class="clearspace"><div class="icon-wrap " style=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></div><span class="tick" style="top:2px;left:50%;transform:translateX(-50%)">x/8</span><span class="tick" style="left:2px;top:50%;transform:translateY(-50%) rotate(-90deg)">x/8</span></div>
+          <p class="small" style="max-width:2.6in">Keep one eighth of the icon width clear on every side when the symbol sits next to other marks. Minimum rendered size: 29 pt.</p>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>On the home screen</h3>
+      <div class="ios-wall light">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap " style=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="ios-wall dark">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap " style="--icon-bg:#0f0f10"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="ios-wall tint">
+        <div class="slot"></div><div class="slot"></div><div class="slot live"><div class="icon-wrap tinted" style="--icon-bg:#1a1c24; --icon-fg:#e8e8ec; --icon-accent:#e8e8ec; --icon-label:#9a9ca8; --icon-paper:#1a1c24; --icon-secondary:#9a9ca8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></div></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="small" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.2in;font-family:var(--font-mono);font-size:7.5pt">
+        <span>Light: default master</span><span>Dark: background to #0f0f10</span><span>Tinted: monochrome, iOS tints it</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>App icon</span><span>03 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Wordmark</h2><span class="crumb">Construction, lockups, minimum size</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div>
+        <h3>Construction</h3>
+        <div class="wordmark" style="font-size:72pt;padding:0.15in 0;border-top:1px dashed var(--muted);border-bottom:1px dashed var(--muted)">REPLAY</div>
+        <p class="small" style="margin-top:0.1in">Barlow Condensed 700, all caps, set in Kodachrome red inside a mustard label with a 2 px ink border.</p>
+      </div>
+      <div>
+        <h3>Lockups</h3>
+        <div style="display:flex;gap:0.5in;align-items:center">
+          <div class="lockup wordmark" style="font-size:30pt"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></span><span>REPLAY</span></div>
+          <div class="lockup wordmark stacked" style="font-size:20pt"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></span><span>REPLAY</span></div>
+        </div>
+        <p class="small" style="margin-top:0.12in">Horizontal for navigation bars and documents. Stacked for splash and sign-in. The symbol is never used without its circle of clear space.</p>
+      </div>
+      <div>
+        <h3>Minimum size</h3>
+        <div style="display:flex;gap:0.4in;align-items:baseline">
+          <span class="wordmark" style="font-size:16pt">REPLAY</span><span class="small mono">16 pt on screen</span>
+          <span class="wordmark" style="font-size:9pt">REPLAY</span><span class="small mono">9 pt in print</span>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>On dark and on light</h3>
+      <div style="background:#0f0f10;border-radius:var(--radius);padding:0.35in;display:flex;align-items:center;justify-content:center;flex:1;--icon-fg:#e0a526;--icon-bg:#0f0f10;border:1px solid color-mix(in srgb, var(--text) 10%, transparent)">
+        <div class="lockup wordmark" style="font-size:40pt;color:#e0a526"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></span><span>REPLAY</span></div>
+      </div>
+      <div style="background:#f4ecd8;border-radius:var(--radius);padding:0.35in;display:flex;align-items:center;justify-content:center;flex:1;--icon-fg:#c8321e;--icon-bg:#f4ecd8;border:1px solid color-mix(in srgb, var(--text) 10%, transparent)">
+        <div class="lockup wordmark" style="font-size:40pt;color:#c8321e"><span class="symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" class="icon">
+  <rect class="icon-bg" width="1024" height="1024" rx="224" style="fill: var(--icon-bg)"/>
+  <rect x="140" y="212" width="744" height="600" rx="56" style="fill: var(--icon-label); stroke: var(--icon-fg)" stroke-width="28"/>
+  <rect x="222" y="300" width="580" height="300" rx="40" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <rect x="340" y="414" width="344" height="72" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <circle cx="352" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="672" cy="450" r="86" style="fill: var(--icon-paper); stroke: var(--icon-fg)" stroke-width="22"/>
+  <circle cx="352" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <circle cx="672" cy="450" r="30" fill="none" style="stroke: var(--icon-fg)" stroke-width="18"/>
+  <polygon points="478,648 586,712 478,776" style="fill: var(--icon-accent); stroke: var(--icon-accent)" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="236" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+  <rect x="626" y="700" width="180" height="22" rx="11" style="fill: var(--icon-fg)" opacity="0.85"/>
+</svg></span><span>REPLAY</span></div>
+      </div>
+      <p class="small">On dark: #e0a526. On light: #c8321e. Never set the wordmark in any other colour, and never over a photograph without a solid panel.</p>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Wordmark</span><span>04 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Color</h2><span class="crumb">Palette, roles, contrast</span></div>
+  <div class="body stack">
+    <div class="swatches"><div class="swatch"><div class="sw" style="background:#f4ecd8"></div><div class="info"><b>Cream paper</b><span class="hex">#f4ecd8</span><div class="role">App background</div></div></div><div class="swatch"><div class="sw" style="background:#fbf6e9"></div><div class="info"><b>Album page</b><span class="hex">#fbf6e9</span><div class="role">Cards, sheets</div></div></div><div class="swatch"><div class="sw" style="background:#e0a526"></div><div class="info"><b>Mustard</b><span class="hex">#e0a526</span><div class="role">Chips, labels, quiet buttons</div></div></div><div class="swatch"><div class="sw" style="background:#c8321e"></div><div class="info"><b>Kodachrome red</b><span class="hex">#c8321e</span><div class="role">Primary action, wordmark, selection</div></div></div><div class="swatch"><div class="sw" style="background:#5fa8b5"></div><div class="info"><b>Faded cyan</b><span class="hex">#5fa8b5</span><div class="role">Secondary accent, links, video badge</div></div></div><div class="swatch"><div class="sw" style="background:#1f1a17"></div><div class="info"><b>Ink</b><span class="hex">#1f1a17</span><div class="role">Primary text and borders</div></div></div><div class="swatch"><div class="sw" style="background:#6a5f54"></div><div class="info"><b>Pencil</b><span class="hex">#6a5f54</span><div class="role">Secondary text</div></div></div><div class="swatch"><div class="sw" style="background:#b3261e"></div><div class="info"><b>Darkroom red</b><span class="hex">#b3261e</span><div class="role">Errors, destructive</div></div></div></div>
+    <div class="cols cols-21" style="height:auto;flex:1;min-height:0">
+      <div>
+        <h3>Contrast (WCAG 2.1)</h3>
+        <table class="contrast">
+          <tr><th>Pair</th><th>Sample</th><th>Ratio</th><th>Normal text</th><th>Large / UI</th></tr>
+          <tr><td>Text on background</td><td><span class="sample" style="color:#1f1a17;background:#f4ecd8">Summer 1994</span></td><td class="ratio">14.64 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Muted on background</td><td><span class="sample" style="color:#6a5f54;background:#f4ecd8">Summer 1994</span></td><td class="ratio">5.28 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Text on surface</td><td><span class="sample" style="color:#1f1a17;background:#fbf6e9">Summer 1994</span></td><td class="ratio">15.97 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Accent on background</td><td><span class="sample" style="color:#c8321e;background:#f4ecd8">Summer 1994</span></td><td class="ratio">4.54 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>On-accent text on accent</td><td><span class="sample" style="color:#ffffff;background:#c8321e">Summer 1994</span></td><td class="ratio">5.34 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Danger on background</td><td><span class="sample" style="color:#b3261e;background:#f4ecd8">Summer 1994</span></td><td class="ratio">5.55 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr><tr><td>Text on field</td><td><span class="sample" style="color:#1f1a17;background:#e0a526">Summer 1994</span></td><td class="ratio">7.86 : 1</td><td class="pass">AA</td><td class="pass">AA</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Rules</h3>
+        <ul class="small" style="color:var(--text)">
+          <li>Background, surface and field are the only three layers. Do not invent a fourth.</li>
+          <li>Accent marks one thing per screen: the primary action, or the current selection.</li>
+          <li>Faded cyan is for secondary accent, links, video badge; it is never a button fill.</li>
+          <li>Danger is reserved for errors and destructive confirmations.</li>
+          <li>Thumbnails and video frames are never tinted with brand colours.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Color</span><span>05 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Typography</h2><span class="crumb">Families and scale</span></div>
+  <div class="body type-specimen">
+    <div>
+      <h3>Scale</h3>
+      <div class="type-row"><span class="label">Display 34</span><span style="font-family:var(--font-display);font-size:34pt;font-weight:600;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);">Summer 1994</span></div><div class="type-row"><span class="label">Title 22</span><span style="font-family:var(--font-display);font-size:22pt;font-weight:600;line-height:1.15;letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);">Continue watching</span></div><div class="type-row"><span class="label">Heading 15</span><span style="font-family:var(--font-body);font-size:15pt;font-weight:600;line-height:1.15;">People in this video</span></div><div class="type-row"><span class="label">Body 11</span><span style="font-family:var(--font-body);font-size:11pt;font-weight:400;line-height:1.15;">Grandma Jo reads the card out loud while the cake is lit.</span></div><div class="type-row"><span class="label">Caption 9</span><span style="font-family:var(--font-body);font-size:9pt;font-weight:400;line-height:1.15;">14 photos · 3 videos · Christmas morning</span></div><div class="type-row"><span class="label">Mono 9</span><span style="font-family:var(--font-mono);font-size:9pt;font-weight:400;line-height:1.15;">1994-07-04  12:41 / 48:20</span></div>
+      <p class="small" style="margin-top:0.15in">Line height 1.15 for display, 1.45 for body. Numerals are tabular in the mono face so dates and timecodes line up.</p>
+      <h3 style="margin-top:0.2in">Character set</h3>
+      <div class="charset">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp;.,:;!?·–—</div>
+      <div class="pairing">
+        <div class="section-title" style="font-size:16pt">Christmas 1998</div>
+        <div style="font-size:9.5pt">Tape 3 of 4. Grandma Jo reads the card out loud while the cake is lit.</div>
+        <div class="mono small" style="margin-top:0.04in">1998-12-25 · 48:20 · 6 people</div>
+      </div>
+    </div>
+    <div>
+      <div class="font-card"><div class="glyphs" style="font-family:var(--font-display);letter-spacing:var(--display-tracking,-0.01em);text-transform:var(--display-transform,none);font-weight:600;">Aa Rr 1994</div><div class="name">Barlow Condensed</div><div class="use">Headlines and wordmark</div><div class="use mono">fallback: Impact, sans-serif</div></div><div class="font-card"><div class="glyphs" style="font-family:var(--font-body);">Aa Rr 1994</div><div class="name">Barlow</div><div class="use">Interface and body copy</div><div class="use mono">fallback: system-ui, sans-serif</div></div><div class="font-card"><div class="glyphs" style="font-family:var(--font-mono);">Aa Rr 1994</div><div class="name">Space Mono</div><div class="use">Camcorder OSD: dates, durations, counters</div><div class="use mono">fallback: ui-monospace, monospace</div></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Typography</span><span>06 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">UX components</h2><span class="crumb">Built with the tokens on pages 5 and 6</span></div>
+  <div class="body components">
+    <div class="phone">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.12in">
+        <span class="wordmark" style="font-size:16pt">REPLAY</span>
+        <span class="small mono">842 photos · 96 videos</span>
+      </div>
+      <div class="chips" style="margin-bottom:0.12in"><span class="chip active">All</span><span class="chip">Photos</span><span class="chip">Videos</span><span class="chip">Newest first</span></div>
+      <div class="continue" style="margin-bottom:0.14in"><div class="thumb"></div><div><div class="title">Continue watching</div><div class="sub">Christmas 1998 · 31 min left</div></div></div>
+      <div class="section-title">1994</div>
+      <div class="caption" style="margin:0 0 0.06in">Summer · Lake house · 23 items</div>
+      <div class="tiles">
+        <div class="tile"><div class="ph"></div><span class="dur">2:41</span></div>
+        <div class="tile selected"><div class="ph"></div><span class="pick"></span></div>
+        <div class="tile"><div class="ph"></div></div>
+        <div class="tile"><div class="ph"></div><span class="dur">12:08</span></div>
+        <div class="tile"><div class="ph"></div></div>
+        <div class="tile"><div class="ph"></div><span class="dur">0:14</span></div>
+      </div>
+      <div class="caption">Tiles · 4px radius · 1.5px solid #1f1a17</div>
+    </div>
+    <div>
+      <div class="comp"><h3>Buttons</h3><div class="btn prominent">Continue with Google</div><div class="btn">Add photos and videos</div></div>
+      <div class="comp"><h3>Field</h3><div class="field">Search people, places, years</div></div>
+      <div class="comp"><h3>Selection bar</h3><div class="selection-bar"><span>3 selected</span><span class="actions"><span>Tag</span><span>Date</span><span>Share</span></span></div></div>
+      <div class="comp"><h3>Scrubber</h3><div class="scrubber"><div class="fill"></div><div class="head"></div></div><div class="timecode"><span>12:41</span><span>48:20</span></div></div>
+      <div class="comp"><h3>Error note</h3><div class="error-note">That invite link has expired. Ask the library owner for a new one.</div></div>
+      <div class="comp"><h3>Upload row</h3><div class="upload-row"><div class="thumb"></div><div style="flex:1"><div class="name">IMG_4312.MOV</div><div class="bar"></div><div class="meta">54% · 212 MB of 391 MB</div></div></div></div>
+    </div>
+    <div>
+      <div class="comp"><h3>People chips</h3><div class="chips"><span class="chip person"><i></i>Grandma Jo</span><span class="chip person"><i></i>Dad</span><span class="chip person active"><i style="background:var(--on-accent)"></i>Name this face</span></div></div>
+      <div class="comp"><h3>Face tiles</h3><div class="face-grid"><div><div class="face"></div>Jo</div><div><div class="face"></div>Sam</div><div><div class="face"></div><span class="small">Unnamed</span></div></div></div>
+      <div class="comp"><h3>Year rail</h3><div class="year-rail" style="align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:0.1in"><span class="y">1992</span><span class="y">1993</span><span class="y active">1994</span><span class="y">1995</span><span class="y">1996</span><span class="y">1997</span></div></div>
+      <div class="comp"><h3>Rules</h3><ul class="small" style="color:var(--text)"><li>Every tile shows its date in Space Mono, bottom left, like a camcorder OSD.</li><li>Chips are stickers: mustard fill, ink border, slight 1 degree rotation on the active one.</li><li>Year rail is a strip of tape labels; active year is red.</li><li>Borders are always ink (#1f1a17), never grey.</li><li>Transitions: hard cut, 0 ms. Analog does not crossfade.</li></ul></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Components</span><span>07 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Sample screens</h2><span class="crumb">Stream, viewer, people</span></div>
+  <div class="body screens">
+    <figure><div class="shot"><img class="fill" src="images/screen-stream.png" alt="Stream screen"></div><figcaption><b>Stream</b><span>Year-organised grid with the rail, filters and Continue watching.</span></figcaption></figure>
+    <figure><div class="shot"><img class="fill" src="images/screen-player.png" alt="Player screen"></div><figcaption><b>Viewer</b><span>Footage as shot, chapters and people under the frame.</span></figcaption></figure>
+    <figure><div class="shot"><img class="fill" src="images/screen-people.png" alt="People screen"></div><figcaption><b>People</b><span>Face clusters to name, review and merge.</span></figcaption></figure>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Screens</span><span>08 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Imagery and motion</h2><span class="crumb">How old footage is presented</span></div>
+  <div class="body cols cols-2">
+    <div class="stack">
+      <div><h3>Thumbnails and frames</h3><p>Thumbnails sit on the paper with a 1.5 px ink border and a 2 px hard shadow, like prints glued in an album. A faint warm tone curve (+4 red, -2 blue) is allowed on thumbnails only, never in the viewer.</p></div>
+      <div><h3>Motion</h3><p>No fades. State changes cut. The only motion is the play triangle blinking at 1 Hz on a paused video, like a VCR.</p></div>
+      <div><h3>Empty states</h3><p class="small" style="color:var(--text)">An empty library shows the stacked lockup, one sentence in the brand voice, and a single kodachrome red button. Nothing else.</p></div>
+      <div class="tiles" style="grid-template-columns:repeat(4,1fr);max-width:4.6in">
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph"></div><span class="dur">4:3</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="inset:0 12%;"></div><span class="dur">pillarbox</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="inset:12% 0"></div><span class="dur">letterbox</span></div>
+        <div class="tile" style="aspect-ratio:4/3"><div class="ph" style="filter:grayscale(1)"></div><span class="dur">never tinted</span></div>
+      </div>
+    </div>
+    <div class="stack" style="gap:0.12in">
+      <div class="frame wide"><img class="fill" src="images/wordmark-context.png" alt="Wordmark in context"></div>
+      <div>
+        <h3 style="margin-top:0.08in">Timing</h3>
+        <table class="mini"><tr><th>Transition</th><th>Duration</th><th>Curve</th></tr>
+        <tr><td>Tile change</td><td class="v">0 ms</td><td class="v">hard cut</td></tr><tr><td>Sheet present</td><td class="v">0 ms</td><td class="v">hard cut</td></tr><tr><td>Paused play mark</td><td class="v">1 Hz blink</td><td class="v">step</td></tr><tr><td>Chip press</td><td class="v">0 ms</td><td class="v">invert colours</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Imagery</span><span>09 / 10</span></div>
+</section>
+
+<section class="page">
+  <div class="page-head"><h2 class="section">Dos and don'ts</h2><span class="crumb">And every token on one page</span></div>
+  <div class="body cols cols-2">
+    <div class="dos-donts">
+      <div><h3>Do</h3><ul>
+        <li class="do">Let the footage be the brightest or most saturated thing on screen.</li>
+        <li class="do">Name years, places and people plainly; they are the content.</li>
+        <li class="do">Use one accent per screen.</li>
+        <li class="do">Keep the three surface layers and nothing more.</li>
+        <li class="do">Write in the voice on page 2.</li>
+        <li class="do">Every tile shows its date in Space Mono, bottom left, like a camcorder OSD.</li><li class="do">Chips are stickers: mustard fill, ink border, slight 1 degree rotation on the active one.</li>
+      </ul></div>
+      <div><h3>Don't</h3><ul>
+        <li class="dont">Do not render the reels with realistic tape</li><li class="dont">Do not drop the ink border</li><li class="dont">Do not use red on cream without the mustard label behind it</li>
+        <li class="dont">Recolour, tint or sharpen old footage.</li>
+        <li class="dont">Use the wordmark in a second typeface or colour.</li>
+      </ul></div>
+    </div>
+    <div>
+      <h3>Tokens</h3>
+      <table class="tokens">
+        <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+        <tr><td class="k">color.background</td><td class="v"><span class="dot" style="background:#f4ecd8"></span>#f4ecd8</td><td>App background</td></tr><tr><td class="k">color.surface</td><td class="v"><span class="dot" style="background:#fbf6e9"></span>#fbf6e9</td><td>Cards, sheets</td></tr><tr><td class="k">color.field</td><td class="v"><span class="dot" style="background:#e0a526"></span>#e0a526</td><td>Chips, labels, quiet buttons</td></tr><tr><td class="k">color.accent</td><td class="v"><span class="dot" style="background:#c8321e"></span>#c8321e</td><td>Primary action, wordmark, selection</td></tr><tr><td class="k">color.accentDeep</td><td class="v"><span class="dot" style="background:#5fa8b5"></span>#5fa8b5</td><td>Secondary accent, links, video badge</td></tr><tr><td class="k">color.text</td><td class="v"><span class="dot" style="background:#1f1a17"></span>#1f1a17</td><td>Primary text and borders</td></tr><tr><td class="k">color.muted</td><td class="v"><span class="dot" style="background:#6a5f54"></span>#6a5f54</td><td>Secondary text</td></tr><tr><td class="k">color.danger</td><td class="v"><span class="dot" style="background:#b3261e"></span>#b3261e</td><td>Errors, destructive</td></tr><tr><td class="k">font.display</td><td class="v">Barlow Condensed</td><td>Headlines and wordmark</td></tr><tr><td class="k">font.body</td><td class="v">Barlow</td><td>Interface and body copy</td></tr><tr><td class="k">font.mono</td><td class="v">Space Mono</td><td>Camcorder OSD: dates, durations, counters</td></tr><tr><td class="k">radius.control</td><td class="v">6px</td><td>Buttons, fields, cards</td></tr><tr><td class="k">radius.tile</td><td class="v">4px</td><td>Thumbnails</td></tr><tr><td class="k">border</td><td class="v">1.5px solid #1f1a17</td><td>Cards, chips, tiles</td></tr><tr><td class="k">shadow</td><td class="v">2px 2px 0 #1f1a17</td><td>Cards, chips</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="page-foot"><span>Replay brand guide · 02 Kodachrome</span><span>Tokens</span><span>10 / 10</span></div>
+</section>
+</body>
+</html>

@@ -27,7 +27,7 @@ type Panel = 'people' | 'chapters' | 'said' | 'mark';
 /** Long enough to be worth splitting into chapters by hand. */
 const CHAPTERS_BY_HAND_SEC = 120;
 
-const TAB = 'rounded-full px-3 py-1 text-xs';
+const TAB = 'rounded border-[1.5px] px-3 py-1 text-xs font-medium';
 
 interface VideoDetailsProps {
   item: Item;
@@ -71,7 +71,7 @@ export function VideoDetails({ item, faces, player, captions, onSelectFace, onDo
               type="button"
               onClick={() => toggle(tab.id)}
               aria-expanded={panel === tab.id}
-              className={`${TAB} ${panel === tab.id ? 'bg-stone-100 text-stone-900' : 'bg-stone-900 text-stone-300 hover:bg-stone-800'}`}
+              className={`${TAB} ${panel === tab.id ? '-rotate-1 border-ink bg-accent text-white' : 'border-paper/25 bg-raised text-paper hover:bg-paper/15'}`}
             >
               {tab.label}
             </button>
@@ -80,12 +80,12 @@ export function VideoDetails({ item, faces, player, captions, onSelectFace, onDo
       {panel === 'people' && faces && <Appearances faces={faces} player={player} onSelectFace={onSelectFace} />}
       {panel === 'chapters' && <Chapters itemId={item.id} chapters={chapters} player={player} onDone={onDone} />}
       {panel === 'said' && captions && (
-        <ol className="max-h-40 space-y-1 overflow-y-auto rounded-xl bg-stone-900 p-3 text-sm">
+        <ol className="max-h-40 space-y-1 overflow-y-auto rounded-md border-[1.5px] border-paper/25 bg-raised p-3 text-sm">
           {captions.segments.map((segment, i) => (
             <li key={i}>
-              <button type="button" onClick={() => seek(segment.start)} className="flex gap-3 text-left hover:text-amber-300">
-                <span className="w-12 shrink-0 text-stone-500 tabular-nums">{formatDuration(segment.start)}</span>
-                <span className="text-stone-200">{segment.text}</span>
+              <button type="button" onClick={() => seek(segment.start)} className="flex gap-3 text-left hover:text-label">
+                <span className="w-12 shrink-0 font-mono text-[11px] font-bold text-label tabular-nums">{formatDuration(segment.start)}</span>
+                <span className="text-paper">{segment.text}</span>
               </button>
             </li>
           ))}
@@ -134,11 +134,11 @@ function Appearances({ faces, player, onSelectFace }: { faces: Face[]; player: R
                 if (!named) onSelectFace(row.faceId);
               }}
               title={row.times.length > 1 ? `Seen ${row.times.length} times. Tap again for the next.` : undefined}
-              className="flex items-center gap-1.5 rounded-full bg-stone-900 py-0.5 pr-3 pl-0.5 text-xs text-stone-200 hover:bg-stone-800 hover:text-amber-300"
+              className="flex items-center gap-1.5 rounded border border-paper/25 bg-raised py-0.5 pr-3 pl-0.5 text-xs text-paper hover:bg-paper/15 hover:text-label"
             >
-              <FaceImage faceId={person?.coverFaceId ?? row.faceId} className="size-6 rounded-full" />
+              <FaceImage faceId={person?.coverFaceId ?? row.faceId} className="size-6 rounded-xs border border-paper/40" />
               {named ? personLabel(person) : 'Who is this?'}
-              <span className="text-stone-500 tabular-nums">{formatDuration(row.times[0]!)}</span>
+              <span className="font-mono text-[10px] font-bold text-label tabular-nums">{formatDuration(row.times[0]!)}</span>
             </button>
           </li>
         );
@@ -167,10 +167,10 @@ function MarkPanel({ itemId, sec, onClose, onDone }: { itemId: string; sec: numb
   };
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-900 p-4">
+    <div className="space-y-3 rounded-md border-[1.5px] border-paper/25 bg-raised p-4">
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm text-stone-300">Who is in the video at {at}? Pause where they are best seen.</p>
-        <button type="button" onClick={onClose} aria-label="Stop marking" className="flex size-9 items-center justify-center rounded-full text-stone-300 hover:bg-stone-800">
+        <p className="min-w-0 flex-1 text-sm text-paper/70">Who is in the video at {at}? Pause where they are best seen.</p>
+        <button type="button" onClick={onClose} aria-label="Stop marking" className="flex size-9 items-center justify-center rounded-full text-paper/70 hover:bg-paper/15">
           <CloseIcon />
         </button>
       </div>
@@ -195,30 +195,30 @@ function Chapters({ itemId, chapters, player, onDone }: ChaptersProps) {
 
   if (editing) return <ChapterEditor itemId={itemId} chapters={chapters} player={player} onClose={() => setEditing(false)} onDone={onDone} />;
   return (
-    <div className="rounded-xl bg-stone-900 p-3">
+    <div className="rounded-md border-[1.5px] border-paper/25 bg-raised p-3">
       {chapters.length === 0 ? (
-        <p className="text-sm text-stone-400">No chapters yet. Long tapes are split where each recording starts once they are analysed on the Mac.</p>
+        <p className="text-sm text-paper/70">No chapters yet. Long tapes are split where each recording starts once they are analysed on the Mac.</p>
       ) : (
         <ol className="max-h-40 space-y-1 overflow-y-auto text-sm">
           {chapters.map((chapter, i) => (
             <li key={chapter.startSec}>
-              <button type="button" onClick={() => player.current?.seek(chapter.startSec)} className="flex w-full gap-3 text-left hover:text-amber-300">
-                <span className="w-12 shrink-0 text-stone-500 tabular-nums">{formatDuration(chapter.startSec)}</span>
-                <span className="min-w-0 flex-1 truncate text-stone-200">{chapterName(chapter, i)}</span>
+              <button type="button" onClick={() => player.current?.seek(chapter.startSec)} className="flex w-full gap-3 text-left hover:text-label">
+                <span className="w-12 shrink-0 font-mono text-[11px] font-bold text-label tabular-nums">{formatDuration(chapter.startSec)}</span>
+                <span className="min-w-0 flex-1 truncate text-paper">{chapterName(chapter, i)}</span>
                 {chapter.takenAt && (
-                  <span className="shrink-0 text-stone-400" title={chapter.dateSource === 'stamp' ? 'Read from the date stamp' : undefined}>
+                  <span className="shrink-0 text-paper/70" title={chapter.dateSource === 'stamp' ? 'Read from the date stamp' : undefined}>
                     {formatTakenDate(chapter)}
                   </span>
                 )}
               </button>
-              {chapter.event && <p className="pl-15 text-xs text-stone-500">{chapter.event}</p>}
+              {chapter.event && <p className="pl-15 text-xs text-paper/50">{chapter.event}</p>}
             </li>
           ))}
         </ol>
       )}
       {isAdmin && (
         <div className="mt-2 flex justify-end">
-          <Button variant="ghost" onClick={() => setEditing(true)}>
+          <Button variant="darkGhost" onClick={() => setEditing(true)}>
             {chapters.length ? 'Edit the chapters' : 'Add chapters'}
           </Button>
         </div>
@@ -268,11 +268,11 @@ function ChapterEditor({ itemId, chapters, player, onClose, onDone }: ChaptersPr
   };
 
   return (
-    <form onSubmit={save} className="space-y-2 rounded-xl bg-stone-900 p-3">
+    <form onSubmit={save} className="space-y-2 rounded-md border-[1.5px] border-paper/25 bg-raised p-3">
       <ol className="max-h-56 space-y-2 overflow-y-auto">
         {drafts.map((draft, i) => (
           <li key={draft.startSec} className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => player.current?.seek(draft.startSec)} className="w-12 shrink-0 text-left text-sm text-stone-400 tabular-nums hover:text-amber-300">
+            <button type="button" onClick={() => player.current?.seek(draft.startSec)} className="w-12 shrink-0 text-left font-mono text-[11px] font-bold text-label tabular-nums hover:text-paper">
               {formatDuration(draft.startSec)}
             </button>
             <input
@@ -302,7 +302,7 @@ function ChapterEditor({ itemId, chapters, player, onClose, onDone }: ChaptersPr
               type="button"
               onClick={() => setDrafts((list) => list.filter((_, j) => j !== i))}
               aria-label={`Remove the chapter at ${formatDuration(draft.startSec)}`}
-              className="flex size-8 items-center justify-center rounded-full text-stone-400 hover:bg-stone-800 hover:text-stone-100"
+              className="flex size-8 items-center justify-center rounded-full text-paper/70 hover:bg-paper/15 hover:text-paper"
             >
               <CloseIcon />
             </button>
@@ -311,11 +311,11 @@ function ChapterEditor({ itemId, chapters, player, onClose, onDone }: ChaptersPr
       </ol>
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" onClick={add}>
+        <Button variant="darkGhost" onClick={add}>
           <PlusIcon /> A chapter starts here
         </Button>
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="darkGhost" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button variant="primary" type="submit" disabled={saving}>

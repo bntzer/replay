@@ -50,13 +50,14 @@ struct SearchResults: View {
                                     HStack(spacing: 8) {
                                         library.faceImage(person.coverFaceID).frame(width: 30, height: 30)
                                         Text(person.label)
-                                        Text(person.count.formatted()).foregroundStyle(.secondary)
+                                        Text(person.count.formatted()).osd(10).foregroundStyle(Theme.pencil)
                                     }
-                                    .font(.subheadline)
+                                    .font(.brand(.subheadline, weight: .medium))
+                                    .foregroundStyle(Theme.ink)
                                     .padding(.leading, 4)
-                                    .padding(.trailing, 14)
+                                    .padding(.trailing, 12)
                                     .padding(.vertical, 4)
-                                    .background(Theme.surface, in: Capsule())
+                                    .sticker(cornerRadius: 4, fill: Theme.label, shadow: 1.5)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityHint("Shows every photo of them")
@@ -69,11 +70,7 @@ struct SearchResults: View {
                         WrappingLayout(spacing: 8) {
                             ForEach(tags.prefix(12), id: \.self) { tag in
                                 Button(tag) { onQuery(tag) }
-                                    .font(.subheadline)
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .background(Theme.surface, in: Capsule())
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(ChipButtonStyle())
                             }
                         }
                     }
@@ -96,12 +93,12 @@ struct SearchResults: View {
                                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(event.name).fontWeight(.medium).lineLimit(2)
-                                            Text(StreamRules.spanLabel(of: event)).font(.footnote).foregroundStyle(.secondary)
+                                            Text(StreamRules.spanLabel(of: event)).font(.brand(.footnote)).foregroundStyle(Theme.pencil)
                                         }
                                         Spacer(minLength: 8)
                                         Text(event.count.formatted())
-                                            .font(.footnote.monospacedDigit())
-                                            .foregroundStyle(.secondary)
+                                            .osd(11, relativeTo: .footnote)
+                                            .foregroundStyle(Theme.pencil)
                                     }
                                     .padding(.vertical, 10)
                                     .contentShape(Rectangle())
@@ -118,7 +115,7 @@ struct SearchResults: View {
                 }
                 if nothing {
                     Text("Nothing matches “\(query)”. Try someone’s name, a place, an occasion, or a year.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.pencil)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 60)
@@ -175,13 +172,13 @@ struct SearchResults: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(SearchQuery.describe(plan, people: library.people, byTag: answer?.method == "tags"))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(.brand(.subheadline, weight: .medium))
+                    .foregroundStyle(Theme.pencil)
                     .accessibilityAddTraits(.isHeader)
                 if let answer, !answer.items.isEmpty {
                     Text("\(answer.items.count.formatted()) found\(answer.method == "picture" ? ", closest first" : ", newest first")")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.brand(.caption))
+                        .foregroundStyle(Theme.pencil)
                 }
             }
             switch results {
@@ -192,8 +189,8 @@ struct SearchResults: View {
             case .done(let answer):
                 if answer.items.isEmpty {
                     Text(answer.method == "picture" ? "None look like that. Photos can only be found this way once they have been analysed." : "None found.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.brand(.footnote))
+                        .foregroundStyle(Theme.pencil)
                 } else {
                     let context = TileContext(libraryID: library.libraryID, session: library.mediaSession, favorites: library.favorites)
                     LazyVGrid(columns: columns, spacing: GridLayout.gap) {
@@ -216,8 +213,8 @@ struct SearchResults: View {
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
+                .displayType(.title3)
+                .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -241,21 +238,24 @@ private struct MomentCards: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Thumbnail(itemID: moment.item.id, libraryID: library.libraryID, session: library.mediaSession)
                                 .frame(width: 176, height: 99)
-                                .background(Theme.surface)
+                                .background(Theme.page)
                                 .overlay(alignment: .bottomTrailing) {
                                     Text(Dates.formatDuration(moment.sec))
-                                        .font(.caption2.weight(.medium).monospacedDigit())
-                                        .padding(.horizontal, 5)
-                                        .padding(.vertical, 2)
-                                        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 4))
-                                        .foregroundStyle(.white)
-                                        .padding(5)
+                                        .osd(9)
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 1)
+                                        .foregroundStyle(Theme.ink)
+                                        .background(Theme.label, in: RoundedRectangle(cornerRadius: 2))
+                                        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.ink, lineWidth: 1))
+                                        .padding(4)
                                 }
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                                .sticker(cornerRadius: 4, shadow: 2)
+                                .padding(.bottom, 2)
                             if moment.isSpeech, let text = moment.text {
-                                Text("“\(text)”").font(.caption).lineLimit(2)
+                                Text("“\(text)”").font(.brand(.caption)).lineLimit(2)
                             }
-                            Text(Dates.format(moment.item.date)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text(Dates.formatOSD(moment.item.date)).osd(10).foregroundStyle(Theme.pencil).lineLimit(1)
                         }
                         .frame(width: 176, alignment: .leading)
                     }
@@ -269,7 +269,7 @@ private struct MomentCards: View {
     }
 }
 
-/// Dates as a wrapping run of rounded buttons.
+/// Dates as a wrapping run of chips.
 private struct DateChips: View {
     let dates: [BucketCount]
     let onDate: (String) -> Void
@@ -282,12 +282,9 @@ private struct DateChips: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(StreamRules.label(of: entry.bucket))
-                        Text(entry.count.formatted()).foregroundStyle(.secondary)
+                        Text(entry.count.formatted()).osd(10).foregroundStyle(Theme.ink.opacity(0.6))
                     }
-                    .font(.subheadline)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(Theme.surface, in: Capsule())
+                    .chip()
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Goes to this date")

@@ -38,12 +38,12 @@ export function NotInvitedPage({ email }: { email: string | null }) {
         <Spinner label="Using your invite" />
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl bg-stone-900 p-5">
-            <h1 className="font-medium">You need an invite</h1>
-            <p className="mt-2 text-sm text-stone-400">
+          <div className="rounded-md border-[1.5px] border-ink bg-page p-5 shadow-hard">
+            <h1 className="font-display text-xl font-bold tracking-wide uppercase">You need an invite</h1>
+            <p className="mt-2 text-sm text-pencil">
               {email ? (
                 <>
-                  You are signed in as <span className="text-stone-200">{email}</span>, but this account has not been
+                  You are signed in as <span className="text-ink">{email}</span>, but this account has not been
                   invited yet.
                 </>
               ) : (

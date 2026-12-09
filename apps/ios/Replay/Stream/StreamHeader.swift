@@ -24,8 +24,8 @@ struct StreamHeader: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let library {
                     Text("\(plural(library.photoCount, "photo")) · \(plural(library.videoCount, "video"))")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .osd(11, relativeTo: .footnote)
+                        .foregroundStyle(Theme.pencil)
                 }
                 HStack(spacing: 10) {
                     KindFilterControl(filter: $filter)
@@ -49,13 +49,15 @@ struct KindFilterControl: View {
     @Binding var filter: KindFilter
 
     var body: some View {
-        Picker("Show", selection: $filter) {
+        HStack(spacing: 8) {
             ForEach(KindFilter.allCases, id: \.self) { kind in
-                Text(kind.label).tag(kind)
+                Button(kind.label) { filter = kind }
+                    .buttonStyle(ChipButtonStyle(active: filter == kind))
+                    .accessibilityAddTraits(filter == kind ? .isSelected : [])
             }
         }
-        .pickerStyle(.segmented)
-        .frame(maxWidth: 280)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Show")
     }
 }
 
@@ -69,12 +71,8 @@ struct OrderControl: View {
                 Text("Oldest first").tag(StreamOrder.oldest)
             }
         } label: {
-            Label(order == .newest ? "Newest first" : "Oldest first", systemImage: "arrow.up.arrow.down")
-                .font(.footnote.weight(.medium))
-                .padding(.horizontal, 10)
-                .frame(height: 32)
-                .background(Theme.field, in: RoundedRectangle(cornerRadius: 8))
-                .foregroundStyle(.primary)
+            Label(order == .newest ? "Newest" : "Oldest", systemImage: "arrow.up.arrow.down")
+                .chip()
         }
         .accessibilityLabel("Order")
         .accessibilityValue(order == .newest ? "Newest first" : "Oldest first")
@@ -90,8 +88,8 @@ private struct ContinueWatching: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Continue watching")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
+                .displayType(.headline)
+                .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 12)
                 .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -115,21 +113,24 @@ private struct ContinueWatching: View {
         return VStack(alignment: .leading, spacing: 4) {
             Thumbnail(itemID: video.item.id, libraryID: context.libraryID, session: context.session)
                 .frame(width: 176, height: 99)
-                .background(Theme.surface)
+                .background(Theme.page)
                 .overlay(alignment: .bottom) {
                     GeometryReader { proxy in
                         Theme.accent.frame(width: proxy.size.width * video.progress.fractionWatched)
                     }
-                    .frame(height: 3)
-                    .background(.white.opacity(0.25))
+                    .frame(height: 4)
+                    .background(Theme.label)
+                    .overlay(alignment: .top) { Theme.ink.frame(height: 1) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .sticker(cornerRadius: 4, shadow: 2)
+                .padding(.bottom, 2)
             Text(video.item.caption.isEmpty ? (video.item.event ?? StreamRules.label(of: video.item.bucket)) : video.item.caption)
-                .font(.subheadline)
+                .font(.brand(.subheadline))
                 .lineLimit(1)
             Text("\(left) left")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .osd(10, relativeTo: .caption)
+                .foregroundStyle(Theme.pencil)
         }
         .frame(width: 176, alignment: .leading)
         .accessibilityElement(children: .combine)

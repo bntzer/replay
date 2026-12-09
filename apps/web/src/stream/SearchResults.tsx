@@ -19,7 +19,7 @@ import { useLibrary } from '../data/LibraryProvider.tsx';
 import { thumbUrl } from '../data/media.ts';
 import { usePictureSearch, useSearchPlan, type Moment } from '../data/search.ts';
 import { FaceImage } from '../people/FaceImage.tsx';
-import { ErrorNote, Spinner } from '../ui.tsx';
+import { ErrorNote, Osd, Spinner } from '../ui.tsx';
 import { Viewer } from '../viewer/Viewer.tsx';
 import { Grid, VIEWER_STATE } from './Grid.tsx';
 import { useViewerParams } from './useViewerParams.ts';
@@ -42,7 +42,7 @@ function describePlan(plan: SearchPlan, people: Readonly<Record<string, PersonSu
   return [plan.kind === 'video' ? 'Videos' : plan.kind === 'photo' ? 'Photos' : 'Photos and videos', who && `of ${who}`, when, look].filter(Boolean).join(' ');
 }
 
-const CHIP = 'flex items-center gap-2 rounded-full bg-stone-900 px-4 py-2 text-sm hover:bg-stone-800 hover:text-amber-300';
+const CHIP = 'flex items-center gap-2 rounded border-[1.5px] border-ink bg-label px-3 py-1.5 text-sm font-medium shadow-hard-sm hover:bg-accent hover:text-white';
 
 /** Places in videos that answer the search, each opening the video there. */
 function Moments({ moments, query }: { moments: readonly Moment[]; query: string }) {
@@ -52,16 +52,14 @@ function Moments({ moments, query }: { moments: readonly Moment[]; query: string
       {moments.map(({ item, sec, source, text }) => (
         <li key={item.id} className="w-44 shrink-0">
           <Link to={`?q=${encodeURIComponent(query)}&item=${item.id}&t=${Math.floor(sec)}`} state={VIEWER_STATE} className="group block">
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-stone-900">
+            <div className="relative aspect-video overflow-hidden rounded border-[1.5px] border-ink bg-ink shadow-hard-sm">
               {mediaToken && <img src={thumbUrl(mediaToken, libraryId, item.id)} alt="" loading="lazy" className="size-full object-cover" />}
-              <span className="absolute right-1.5 bottom-1.5 rounded bg-black/70 px-1.5 py-0.5 text-xs text-stone-100 tabular-nums">
-                {formatDuration(sec)}
-              </span>
+              <Osd className="absolute right-1 bottom-1 rounded-xs border border-ink bg-label px-1 py-px text-[10px] text-ink">{formatDuration(sec)}</Osd>
             </div>
-            <p className="mt-1.5 line-clamp-2 text-xs text-stone-300 group-hover:text-amber-300">
+            <p className="mt-2 line-clamp-2 text-xs text-ink group-hover:text-accent">
               {source === 'speech' && text ? `“${text}”` : formatTakenDate(item)}
             </p>
-            {source === 'speech' && <p className="text-xs text-stone-500">{formatTakenDate(item)}</p>}
+            {source === 'speech' && <Osd className="text-pencil">{formatTakenDate(item)}</Osd>}
           </Link>
         </li>
       ))}
@@ -71,7 +69,7 @@ function Moments({ moments, query }: { moments: readonly Moment[]; query: string
 
 function Heading({ id, children }: { id: string; children: string }) {
   return (
-    <h2 id={id} className="mb-3 text-sm font-medium text-stone-400">
+    <h2 id={id} className="mb-3 font-display text-xl font-bold tracking-wide uppercase">
       {children}
     </h2>
   );
@@ -125,8 +123,8 @@ export function SearchResults({ query }: { query: string }) {
               {matchingPeople.map((person) => (
                 <li key={person.id}>
                   <Link to={`/people/${person.id}`} className={`${CHIP} py-1 pl-1`}>
-                    <FaceImage faceId={person.coverFaceId} className="size-8 rounded-full" />
-                    {personLabel(person)} <span className="text-stone-500">{count(person.count)}</span>
+                    <FaceImage faceId={person.coverFaceId} className="size-8 rounded-xs border border-ink" />
+                    {personLabel(person)} <span className="font-mono text-[11px] opacity-70">{count(person.count)}</span>
                   </Link>
                 </li>
               ))}
@@ -156,7 +154,7 @@ export function SearchResults({ query }: { query: string }) {
               {matchingDates.slice(0, 36).map(({ bucket, count: n }) => (
                 <li key={bucket}>
                   <Link to={`/?jump=${bucket}`} className={CHIP}>
-                    {bucketLabel(bucket)} <span className="text-stone-500">{count(n)}</span>
+                    {bucketLabel(bucket)} <span className="font-mono text-[11px] opacity-70">{count(n)}</span>
                   </Link>
                 </li>
               ))}
@@ -174,13 +172,13 @@ export function SearchResults({ query }: { query: string }) {
         {matchingEvents.length > 0 && (
           <section aria-labelledby="events-heading" className="max-w-3xl">
             <Heading id="events-heading">Events</Heading>
-            <ul className="-mt-2 divide-y divide-stone-800">
+            <ul className="-mt-2 divide-y divide-ink/20">
               {matchingEvents.slice(0, 200).map((event) => (
                 <li key={event.key}>
                   <Link to={`/event/${event.key}`} className="group flex items-baseline gap-3 py-3">
-                    <span className="min-w-0 flex-1 truncate font-medium group-hover:text-amber-300">{event.name}</span>
-                    <span className="shrink-0 text-sm text-stone-400">{eventSpanLabel(event)}</span>
-                    <span className="w-14 shrink-0 text-right text-sm text-stone-500 tabular-nums">{count(event.count)}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium group-hover:text-accent">{event.name}</span>
+                    <Osd className="shrink-0 text-pencil">{eventSpanLabel(event)}</Osd>
+                    <Osd className="w-14 shrink-0 text-right text-pencil">{count(event.count)}</Osd>
                   </Link>
                 </li>
               ))}
@@ -192,13 +190,13 @@ export function SearchResults({ query }: { query: string }) {
       {pictures.state !== 'idle' && (
         <section aria-labelledby="photos-heading" className="pt-8">
           <div>
-            <h2 id="photos-heading" className="text-sm font-medium text-stone-400">
+            <h2 id="photos-heading" className="font-display text-xl font-bold tracking-wide uppercase">
               {describePlan(plan, people, pictures.state === 'done' && pictures.method === 'tags')}
             </h2>
             {pictures.state === 'done' && pictures.items.length > 0 && (
-              <p className="mb-3 text-xs text-stone-500">
+              <Osd className="mb-3 block text-pencil">
                 {count(pictures.items.length)} found{pictures.scored ? ', closest first' : ', newest first'}
-              </p>
+              </Osd>
             )}
           </div>
           {pictures.state === 'loading' ? (
@@ -208,7 +206,7 @@ export function SearchResults({ query }: { query: string }) {
               <ErrorNote>{pictures.message}</ErrorNote>
             </div>
           ) : pictures.items.length === 0 ? (
-            <p className="pt-3 text-sm text-stone-500">
+            <p className="pt-3 text-sm text-pencil">
               {pictures.method === 'picture' ? 'None look like that. Photos can only be found this way once they have been analysed.' : 'None found.'}
             </p>
           ) : (
@@ -218,7 +216,7 @@ export function SearchResults({ query }: { query: string }) {
       )}
 
       {nothing && (
-        <p className="py-16 text-center text-stone-400">
+        <p className="py-16 text-center text-pencil">
           Nothing matches “{query}”. Try someone’s name, a place, an occasion, or a year.
         </p>
       )}

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { formatBytes } from '@replay/shared';
 import { useLibrary } from '../data/LibraryProvider.tsx';
 import { Page } from '../stream/StreamPage.tsx';
+import { chipClass } from '../ui.tsx';
 import { AnalysisTab } from './AnalysisTab.tsx';
 import { InvitesTab } from './InvitesTab.tsx';
 import { MembersTab } from './MembersTab.tsx';
@@ -27,19 +28,19 @@ export function AdminPage() {
   return (
     <Page>
       <div className="mx-auto max-w-4xl pt-4">
-        <h1 className="font-display text-3xl font-semibold">{library?.name ?? 'Library'}</h1>
+        <h1 className="font-display text-3xl font-bold tracking-wide uppercase sm:text-4xl">{library?.name ?? 'Library'}</h1>
         {library && (
-          <p className="mt-1 text-sm text-stone-400">
+          <p className="mt-1 text-sm text-pencil">
             {library.photoCount.toLocaleString()} {library.photoCount === 1 ? 'photo' : 'photos'} ·{' '}
             {library.videoCount.toLocaleString()} {library.videoCount === 1 ? 'video' : 'videos'} ·{' '}
             {formatBytes(library.originalBytes)} of originals ·{' '}
-            <Link to="/import" className="text-amber-400 hover:underline">
+            <Link to="/import" className="text-accent hover:underline">
               Import progress
             </Link>
           </p>
         )}
 
-        <div role="tablist" aria-label="Library settings" className="mt-5 flex gap-1 border-b border-stone-800">
+        <div role="tablist" aria-label="Library settings" className="mt-5 flex flex-wrap gap-1.5 border-b-[1.5px] border-ink pb-3">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -49,9 +50,7 @@ export function AdminPage() {
               aria-selected={active === tab.id}
               aria-controls={`panel-${tab.id}`}
               onClick={() => setActive(tab.id)}
-              className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-                active === tab.id ? 'border-amber-400 text-amber-400' : 'border-transparent text-stone-400 hover:text-stone-100'
-              }`}
+              className={chipClass(active === tab.id)}
             >
               {tab.label}
             </button>

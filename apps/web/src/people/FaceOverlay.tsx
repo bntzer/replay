@@ -27,12 +27,12 @@ export function FaceBoxes({ faces, selected, onSelect }: { faces: Face[]; select
             onClick={() => onSelect(face.id)}
             aria-label={`${name}${unsure ? ', not yet checked' : ''}`}
             aria-pressed={selected === face.id}
-            className={`pointer-events-auto absolute rounded-md border-2 shadow-[0_0_0_1px_rgb(0_0_0/0.4)] transition ${
-              selected === face.id ? 'border-amber-400' : person?.name ? 'border-white/80 hover:border-amber-300' : 'border-dashed border-white/70 hover:border-amber-300'
+            className={`pointer-events-auto absolute rounded-xs border-2 shadow-[0_0_0_1px_rgb(0_0_0/0.4)] ${
+              selected === face.id ? 'border-accent' : person?.name ? 'border-label hover:border-accent' : 'border-dashed border-label/80 hover:border-accent'
             }`}
             style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
           >
-            <span className="absolute top-full left-1/2 mt-1 max-w-40 -translate-x-1/2 truncate rounded bg-black/70 px-1.5 py-0.5 text-xs whitespace-nowrap text-white">
+            <span className="absolute top-full left-1/2 mt-1 max-w-40 -translate-x-1/2 truncate rounded-xs border border-ink bg-label px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap text-ink uppercase">
               {name}
               {unsure ? '?' : ''}
             </span>
@@ -76,29 +76,29 @@ export function FacePanel({ face, onClose, onDone }: { face: Face; onClose: () =
   };
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-900 p-4">
+    <div className="space-y-3 rounded-md border-[1.5px] border-paper/25 bg-raised p-4">
       <div className="flex items-center gap-3">
-        <FaceImage faceId={face.id} className="size-14 shrink-0 rounded-full" />
-        <p className="min-w-0 flex-1 text-sm text-stone-300">
+        <FaceImage faceId={face.id} className="size-14 shrink-0 rounded border border-paper/40" />
+        <p className="min-w-0 flex-1 text-sm text-paper/70">
           {name === null ? (
             'Nobody has said who this is.'
           ) : group ? (
             <>
               Nobody has named this person yet.{' '}
-              <Link to={`/people/${group}`} className="font-medium text-stone-100 hover:text-amber-300">
+              <Link to={`/people/${group}`} className="font-medium text-paper hover:text-label">
                 {person ? `See all ${person.count.toLocaleString()} photos` : 'See the others'}
               </Link>
             </>
           ) : (
             <>
-              <Link to={`/people/${face.personId}`} className="font-medium text-stone-100 hover:text-amber-300">
+              <Link to={`/people/${face.personId}`} className="font-medium text-paper hover:text-label">
                 {name}
               </Link>
               {face.assignedBy === 'auto' ? ', by the look of it.' : ''}
             </>
           )}
         </p>
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-stone-300 hover:bg-stone-800">
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-paper/70 hover:bg-paper/15">
           <CloseIcon />
         </button>
       </div>
@@ -124,7 +124,7 @@ export function FacePanel({ face, onClose, onDone }: { face: Face; onClose: () =
         type="button"
         disabled={busy}
         onClick={() => act(() => ignoreFaces({ libraryId, faceIds: [face.id], ignored: true }), 'Marked as not a face.')}
-        className="text-xs text-stone-400 hover:text-stone-100 hover:underline"
+        className="text-xs text-paper/70 hover:text-paper hover:underline"
       >
         Not a face (a statue, a poster, a picture on a screen)
       </button>
@@ -168,7 +168,7 @@ export function DrawLayer({ box, onBox }: { box: Box | null; onBox: (box: Box) =
     >
       {shown && (
         <div
-          className="pointer-events-none absolute rounded-md border-2 border-amber-400 bg-amber-400/10 shadow-[0_0_0_9999px_rgb(0_0_0/0.35)]"
+          className="pointer-events-none absolute rounded-xs border-2 border-accent bg-accent/10 shadow-[0_0_0_9999px_rgb(0_0_0/0.35)]"
           style={{ left: `${shown[0] * 100}%`, top: `${shown[1] * 100}%`, width: `${shown[2] * 100}%`, height: `${shown[3] * 100}%` }}
         />
       )}
@@ -197,12 +197,12 @@ export function DrawPanel({ itemId, box, onClose, onDone }: { itemId: string; bo
   };
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-900 p-4">
+    <div className="space-y-3 rounded-md border-[1.5px] border-paper/25 bg-raised p-4">
       <div className="flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm text-stone-300">
+        <p className="min-w-0 flex-1 text-sm text-paper/70">
           {box ? 'Who is this?' : 'Drag a box round the face someone missed, or round their head if their face cannot be seen.'}
         </p>
-        <button type="button" onClick={onClose} aria-label="Stop marking" className="flex size-9 items-center justify-center rounded-full text-stone-300 hover:bg-stone-800">
+        <button type="button" onClick={onClose} aria-label="Stop marking" className="flex size-9 items-center justify-center rounded-full text-paper/70 hover:bg-paper/15">
           <CloseIcon />
         </button>
       </div>
@@ -221,8 +221,8 @@ export function PeopleChips({ personIds }: { personIds: readonly string[] }) {
     <ul className="flex flex-wrap justify-center gap-1.5" aria-label="People in this">
       {shown.map((id) => (
         <li key={id}>
-          <Link to={`/people/${id}`} className="flex items-center gap-1.5 rounded-full bg-stone-900 py-0.5 pr-3 pl-0.5 text-xs text-stone-200 hover:bg-stone-800 hover:text-amber-300">
-            <FaceImage faceId={people[id]!.coverFaceId} className="size-6 rounded-full" />
+          <Link to={`/people/${id}`} className="flex items-center gap-1.5 rounded border border-paper/25 bg-raised py-0.5 pr-3 pl-0.5 text-xs text-paper hover:bg-paper/15 hover:text-label">
+            <FaceImage faceId={people[id]!.coverFaceId} className="size-6 rounded-xs border border-paper/40" />
             {people[id]!.name || UNNAMED}
           </Link>
         </li>

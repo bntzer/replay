@@ -57,8 +57,8 @@ interface ViewerProps {
 }
 
 const ACTION =
-  'flex size-11 items-center justify-center rounded-full text-stone-100 transition hover:bg-white/15 ' +
-  'focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-40';
+  'flex size-11 items-center justify-center rounded-md text-paper hover:bg-paper/15 ' +
+  'focus-visible:outline-2 focus-visible:outline-label disabled:opacity-40';
 
 /** A photo, with its Live Photo motion where it has one. `children` are laid over it, sized to the picture. */
 function Photo({ item, token, libraryId, children }: { item: Item; token: string; libraryId: string; children?: ReactNode }) {
@@ -108,7 +108,7 @@ function Photo({ item, token, libraryId, children }: { item: Item; token: string
         crossOrigin="anonymous"
         alt=""
         draggable={false}
-        className={`absolute inset-0 size-full object-contain transition-opacity duration-200 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+        className={`absolute inset-0 size-full object-contain ${loaded ? 'opacity-0' : 'opacity-100'}`}
       />
       <img
         src={screenUrl(token, libraryId, item.id)}
@@ -125,7 +125,7 @@ function Photo({ item, token, libraryId, children }: { item: Item; token: string
             playsInline
             preload="metadata"
             onEnded={stop}
-            className={`pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-150 ${
+            className={`pointer-events-none absolute inset-0 size-full object-contain ${
               moving ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -143,7 +143,7 @@ function Photo({ item, token, libraryId, children }: { item: Item; token: string
             onPointerDown={(event) => event.stopPropagation()}
             onPointerUp={(event) => event.stopPropagation()}
             onClick={() => (moving && !hovering.current ? stop() : moving ? undefined : start())}
-            className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-black/55 py-1 pr-2.5 pl-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur"
+            className="absolute top-3 left-3 flex items-center gap-1.5 rounded-xs border border-ink bg-label py-1 pr-2.5 pl-1.5 font-mono text-[11px] font-bold tracking-wider text-ink uppercase"
             aria-label="Play the Live Photo"
           >
             <LiveIcon className="size-4" />
@@ -185,12 +185,12 @@ function EditForm({ item, onSave, onCancel }: { item: Item; onSave: (edit: ItemE
   };
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded-xl bg-stone-900 p-4">
+    <form onSubmit={save} className="space-y-3 rounded-md border-[1.5px] border-paper/25 bg-raised p-4">
       <label className="block text-sm">
-        <span className="mb-1 flex items-baseline gap-2 text-stone-400">
+        <span className="mb-1 flex items-baseline gap-2 text-paper/70">
           Caption
           {item.aiCaption && caption.trim() !== item.aiCaption && (
-            <button type="button" onClick={() => setCaption(item.aiCaption!)} className="text-xs text-amber-400 hover:underline">
+            <button type="button" onClick={() => setCaption(item.aiCaption!)} className="text-xs text-label hover:underline">
               Use Gemini’s caption
             </button>
           )}
@@ -205,7 +205,7 @@ function EditForm({ item, onSave, onCancel }: { item: Item; onSave: (edit: ItemE
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block text-stone-400">Event</span>
+          <span className="mb-1 block text-paper/70">Event</span>
           <Input list="event-names" maxLength={EVENT_MAX_LENGTH} value={event} onChange={(e) => setEvent(e.target.value)} />
           <datalist id="event-names">
             {events.map((entry) => (
@@ -214,14 +214,14 @@ function EditForm({ item, onSave, onCancel }: { item: Item; onSave: (edit: ItemE
           </datalist>
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block text-stone-400">Date</span>
+          <span className="mb-1 block text-paper/70">Date</span>
           <Input placeholder="1994-12-25, 1994-12, 1994 or 1990s" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
       </div>
-      <p className="text-xs text-stone-500">Written as 1994-12-25. Just 1994-12, 1994 or 1990s is fine, and empty if nobody knows.</p>
+      <p className="text-xs text-paper/50">Written as 1994-12-25. Just 1994-12, 1994 or 1990s is fine, and empty if nobody knows.</p>
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel} disabled={saving}>
+        <Button variant="darkGhost" onClick={onCancel} disabled={saving}>
           Cancel
         </Button>
         <Button type="submit" variant="primary" disabled={saving}>
@@ -347,7 +347,7 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
 
   if (!item || !mediaToken) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink">
         <button type="button" onClick={onClose} aria-label="Close" className={`${ACTION} absolute top-3 left-3`}>
           <CloseIcon />
         </button>
@@ -431,18 +431,18 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Viewer" className="fixed inset-0 z-50 flex flex-col bg-black">
+    <div role="dialog" aria-modal="true" aria-label="Viewer" className="fixed inset-0 z-50 flex flex-col bg-ink">
       <header className="flex shrink-0 items-center gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <button type="button" onClick={onClose} aria-label="Close" className={ACTION}>
           <CloseIcon />
         </button>
         <div className="min-w-0 flex-1 px-1">
-          <p className="truncate text-sm font-medium text-stone-100">
+          <p className="truncate font-display text-base font-bold tracking-wide text-paper uppercase">
             {formatTakenDate(item)}
-            {time && <span className="font-normal text-stone-400"> · {time}</span>}
+            {time && <span className="pl-2 font-mono text-[11px] font-bold tracking-wider text-label tabular-nums"> {time}</span>}
           </p>
           {item.event && (
-            <Link to={`/event/${eventKey(item.event)}`} className="block truncate text-xs text-stone-400 hover:text-amber-300">
+            <Link to={`/event/${eventKey(item.event)}`} className="block truncate text-xs text-paper/70 hover:text-label">
               {item.event}
             </Link>
           )}
@@ -453,7 +453,7 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
           aria-pressed={favorite}
           aria-label={favorite ? 'Remove from your favourites' : 'Add to your favourites'}
           title={favorite ? 'Remove from your favourites' : 'Add to your favourites'}
-          className={`${ACTION} ${favorite ? 'text-amber-400' : ''}`}
+          className={`${ACTION} ${favorite ? 'text-accent' : ''}`}
         >
           {favorite ? <HeartFilledIcon /> : <HeartIcon />}
         </button>
@@ -464,7 +464,7 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
             aria-pressed={showFaces}
             aria-label={showFaces ? 'Hide the faces' : 'Show who is who'}
             title={showFaces ? 'Hide the faces' : 'Show who is who'}
-            className={`${ACTION} ${showFaces ? 'text-amber-400' : ''}`}
+            className={`${ACTION} ${showFaces ? 'text-label' : ''}`}
           >
             <FaceIcon />
           </button>
@@ -545,12 +545,12 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
         )}
 
         {index > 0 || (onEdge && beyond?.before !== false) ? (
-          <button type="button" onClick={() => step(-1)} aria-label="Previous" className={`${ACTION} absolute top-1/2 left-2 hidden -translate-y-1/2 bg-black/40 sm:flex`}>
+          <button type="button" onClick={() => step(-1)} aria-label="Previous" className={`${ACTION} absolute top-1/2 left-2 hidden -translate-y-1/2 border-[1.5px] border-paper/25 bg-ink/60 sm:flex`}>
             <BackIcon />
           </button>
         ) : null}
         {index < (items?.length ?? 0) - 1 || (onEdge && beyond?.after !== false) ? (
-          <button type="button" onClick={() => step(1)} aria-label="Next" className={`${ACTION} absolute top-1/2 right-2 hidden -translate-y-1/2 bg-black/40 sm:flex`}>
+          <button type="button" onClick={() => step(1)} aria-label="Next" className={`${ACTION} absolute top-1/2 right-2 hidden -translate-y-1/2 border-[1.5px] border-paper/25 bg-ink/60 sm:flex`}>
             <NextIcon />
           </button>
         ) : null}
@@ -566,13 +566,13 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
           ) : panel === 'edit' ? (
             <EditForm item={item} onSave={save} onCancel={() => setPanel(null)} />
           ) : panel === 'delete' ? (
-            <div className="rounded-xl bg-stone-900 p-4">
-              <p className="text-sm text-stone-200">
+            <div className="rounded-md border-[1.5px] border-paper/25 bg-raised p-4">
+              <p className="text-sm text-paper">
                 Delete this {item.kind === 'video' ? 'video' : 'photo'} for everyone in the family? The original goes too, and
                 it cannot be undone.
               </p>
               <div className="mt-3 flex justify-end gap-2">
-                <Button variant="ghost" onClick={() => setPanel(null)} disabled={busy}>
+                <Button variant="darkGhost" onClick={() => setPanel(null)} disabled={busy}>
                   Keep
                 </Button>
                 <Button variant="danger" onClick={remove} disabled={busy}>
@@ -583,11 +583,11 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
           ) : (
             <>
               {item.caption ? (
-                <p className="text-center text-sm text-stone-100">{item.caption}</p>
+                <p className="text-center text-sm text-paper">{item.caption}</p>
               ) : (
                 item.aiCaption && (
-                  <p className="text-center text-sm text-stone-400">
-                    {item.aiCaption} <span className="text-xs text-stone-500">(written by Gemini)</span>
+                  <p className="text-center text-sm text-paper/70">
+                    {item.aiCaption} <span className="text-xs text-paper/50">(written by Gemini)</span>
                   </p>
                 )
               )}
@@ -597,13 +597,13 @@ export function Viewer({ items, itemId, onShow, onEdge, beyond, onClose, onMoved
               )}
               {showFaces && item.kind === 'photo' && (
                 <div className="flex justify-center">
-                  <button type="button" onClick={startDrawing} className="rounded-full px-2.5 py-0.5 text-xs text-stone-400 hover:bg-stone-900 hover:text-stone-100">
+                  <button type="button" onClick={startDrawing} className="rounded-xs px-2.5 py-0.5 text-xs text-paper/70 hover:bg-paper/15 hover:text-paper">
                     {faces?.length ? 'Someone missed? Mark their face' : 'No faces found. Mark one'}
                   </button>
                 </div>
               )}
               <ItemTags key={item.id} item={item} />
-              <p className="truncate text-center text-xs text-stone-500">
+              <p className="truncate text-center font-mono text-[11px] font-bold tracking-wider text-paper/50 uppercase tabular-nums">
                 {addedBy ? `Added by ${addedBy} · ` : ''}
                 {item.original.fileName}
               </p>

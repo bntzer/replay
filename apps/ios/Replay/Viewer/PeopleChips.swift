@@ -122,16 +122,16 @@ private struct Chip: View {
     var body: some View {
         HStack(spacing: 6) {
             face.frame(width: 26, height: 26)
-            Text(text).font(.caption.weight(.medium)).lineLimit(1)
+            Text(text).font(.brand(.caption, weight: .medium)).lineLimit(1)
             if let detail {
-                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text(detail).osd(10).foregroundStyle(Theme.label)
             }
         }
         .padding(.leading, 2)
         .padding(.trailing, 10)
         .padding(.vertical, 2)
-        .background(.black.opacity(0.55), in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
-        .foregroundStyle(.white)
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.paper.opacity(0.25), lineWidth: Theme.line))
+        .foregroundStyle(Theme.paper)
     }
 }
